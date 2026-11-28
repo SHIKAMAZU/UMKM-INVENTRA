@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/api_config.dart';
 import '../services/api_client.dart';
 import '../services/session.dart';
 
@@ -63,6 +64,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
     final name = TextEditingController(text: '${category?['name'] ?? ''}');
     final description = TextEditingController(
       text: '${category?['description'] ?? ''}',
+    );
+    final image = TextEditingController(
+      text: '${category?['image_url'] ?? ''}',
     );
 
     final saved = await showDialog<bool>(
@@ -172,6 +176,49 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     Icons.notes,
                   ),
                 ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: image,
+                  keyboardType: TextInputType.url,
+                  decoration: _fieldDecoration(
+                    'Link gambar Cloudinary (opsional)',
+                    Icons.cloud_outlined,
+                    hint: 'https://res.cloudinary.com/.../kategori.jpg',
+                    helper: 'Tempel URL gambar dari Cloudinary',
+                  ),
+                ),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: image,
+                  builder: (context, value, _) {
+                    final url = value.text.trim();
+                    if (url.isEmpty || !url.startsWith('http')) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.network(
+                          url,
+                          height: 140,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            height: 80,
+                            color: _bg,
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'Gambar tidak dapat dimuat',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF6B7280),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 const SizedBox(height: 24),
                 Row(
                   children: [
@@ -198,9 +245,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             return;
                           }
                           final text = description.text.trim();
+                          final imageUrl = image.text.trim();
                           final body = {
                             'name': name.text.trim(),
                             'description': text.isEmpty ? null : text,
+                            'image_url': imageUrl.isEmpty ? null : imageUrl,
                           };
                           try {
                             final api = ApiClient(widget.session);
@@ -240,6 +289,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
     name.dispose();
     description.dispose();
+    image.dispose();
 
     if (saved == true) {
       _showMessage(editing ? 'Kategori diperbarui' : 'Kategori ditambahkan');
@@ -247,9 +297,16 @@ class _CategoryScreenState extends State<CategoryScreen> {
     }
   }
 
-  InputDecoration _fieldDecoration(String label, IconData icon) {
+  InputDecoration _fieldDecoration(
+    String label,
+    IconData icon, {
+    String? hint,
+    String? helper,
+  }) {
     return InputDecoration(
       labelText: label,
+      hintText: hint,
+      helperText: helper,
       prefixIcon: Icon(icon),
       filled: true,
       fillColor: _bg,
@@ -341,9 +398,16 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
+  String? _imageUrl(Map<String, dynamic> category) {
+    final url = '${category['image_url'] ?? ''}'.trim();
+    if (url.isEmpty) return null;
+    return url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url';
+  }
+
   Widget _item(Map<String, dynamic> category) {
     final count = (category['product_count'] as num?)?.toInt() ?? 0;
     final description = '${category['description'] ?? '-'}';
+    final imageUrl = _imageUrl(category);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -354,14 +418,23 @@ class _CategoryScreenState extends State<CategoryScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: 44,
+              height: 44,
               color: _bg,
-              borderRadius: BorderRadius.circular(12),
+              child: imageUrl == null
+                  ? const Icon(Icons.category, color: _green)
+                  : Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: _green,
+                      ),
+                    ),
             ),
-            child: const Icon(Icons.category, color: _green),
           ),
           const SizedBox(width: 12),
           Expanded(

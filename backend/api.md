@@ -30,7 +30,7 @@ Authorization: Bearer <token>
 
 | Method | Endpoint | Akses | Body |
 |---|---|---|---|
-| POST | `/api/auth/register` | publik | `{ name, email, password }` (role otomatis `staff`) |
+| POST | `/api/auth/register` | publik | `{ name, email, password, role? }` (`role`: `customer` default, atau `staff`) |
 | POST | `/api/auth/login` | publik | `{ email, password }` → `{ token, user }` |
 | GET | `/api/auth/me` | login | - |
 
@@ -48,7 +48,8 @@ Akun seed:
 | PUT | `/api/categories/:id` | admin |
 | DELETE | `/api/categories/:id` | admin |
 
-Body POST/PUT: `{ "name": "Minuman", "description": "Minuman kemasan" }`
+Body POST/PUT: `{ "name": "Minuman", "description": "Minuman kemasan", "image_url": "https://res.cloudinary.com/demo/image/upload/kategori.jpg" }`
+Field `image_url` opsional dan harus berupa URL valid, misalnya link gambar dari Cloudinary.
 Response list menyertakan `product_count`.
 
 ## Produk
@@ -104,6 +105,26 @@ Catatan:
 - Gagal jika stok salah satu produk tidak mencukupi (transaksi dibatalkan semua).
 - `DELETE /api/sales/:id` menghapus riwayat sekaligus mengembalikan stok dan mencatat movement `in` "Pembatalan penjualan".
 
+## Pesanan Online (Customer)
+
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/orders?status=&page=1&limit=10` | login (customer lihat miliknya, admin/staff lihat semua) |
+| GET | `/api/orders/:id` | login (customer hanya miliknya) |
+| POST | `/api/orders` | customer |
+| PUT | `/api/orders/:id/status` | admin |
+
+Body POST:
+```json
+{ "items": [{ "product_id": 1, "quantity": 2 }, { "product_id": 4, "quantity": 1 }] }
+```
+Catatan:
+- Pembeli (role `customer`) membuat pesanan; status awal `pending`.
+- Harga dan subtotal dihitung server; stok langsung berkurang dan tercatat di `stock_movements` tipe `out`.
+- Gagal jika stok salah satu produk tidak mencukupi (pesanan dibatalkan semua).
+- Body PUT: `{ "status": "diproses" | "selesai" | "dibatalkan" }`.
+- Saat pesanan `dibatalkan`, stok dikembalikan dan dicatat movement `in` "Pembatalan pesanan".
+
 ## Supplier
 
 | Method | Endpoint | Akses |
@@ -114,8 +135,8 @@ Catatan:
 | PUT | `/api/suppliers/:id` | admin |
 | DELETE | `/api/suppliers/:id` | admin |
 
-Body POST/PUT: `{ "name": "PT Sumber Makmur", "phone": "021-5551234", "email": "sales@sumbermakmur.test", "address": "Jl. Raya Industri No. 12, Jakarta" }`
-Field `phone`, `email`, dan `address` opsional.
+Body POST/PUT: `{ "name": "PT Sumber Makmur", "phone": "021-5551234", "email": "sales@sumbermakmur.test", "address": "Jl. Raya Industri No. 12, Jakarta", "image_url": "https://res.cloudinary.com/demo/image/upload/supplier.jpg" }`
+Field `phone`, `email`, `address`, dan `image_url` opsional. `image_url` harus berupa URL valid, misalnya link gambar dari Cloudinary.
 
 ## Users
 

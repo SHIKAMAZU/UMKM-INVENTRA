@@ -24,11 +24,13 @@ class AuthService {
     required String name,
     required String email,
     required String password,
+    String role = 'customer',
   }) async {
     await api.post('/api/auth/register', {
       'name': name,
       'email': email,
       'password': password,
+      'role': role,
     });
   }
 }

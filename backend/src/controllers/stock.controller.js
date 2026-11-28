@@ -78,7 +78,7 @@ export const listStockMovements = asyncHandler(async (req, res) => {
 
   values.push(limit, (page - 1) * limit);
   const { rows } = await query(
-    `SELECT sm.id, sm.product_id, p.sku, p.name AS product_name,
+    `SELECT sm.id, sm.product_id, p.sku, p.name AS product_name, p.image_url,
             sm.user_id, u.name AS user_name, sm.type, sm.quantity, sm.note, sm.created_at
      FROM stock_movements sm
      JOIN products p ON p.id = sm.product_id

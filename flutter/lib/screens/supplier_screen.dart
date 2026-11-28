@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/api_config.dart';
 import '../services/api_client.dart';
 import '../services/session.dart';
 
@@ -64,6 +65,9 @@ class _SupplierScreenState extends State<SupplierScreen> {
     final email = TextEditingController(text: '${supplier?['email'] ?? ''}');
     final address = TextEditingController(
       text: '${supplier?['address'] ?? ''}',
+    );
+    final image = TextEditingController(
+      text: '${supplier?['image_url'] ?? ''}',
     );
 
     final saved = await showDialog<bool>(
@@ -153,6 +157,49 @@ class _SupplierScreenState extends State<SupplierScreen> {
                     Icons.location_on_outlined,
                   ),
                 ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: image,
+                  keyboardType: TextInputType.url,
+                  decoration: _fieldDecoration(
+                    'Link gambar Cloudinary (opsional)',
+                    Icons.cloud_outlined,
+                    hint: 'https://res.cloudinary.com/.../supplier.jpg',
+                    helper: 'Tempel URL gambar dari Cloudinary',
+                  ),
+                ),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: image,
+                  builder: (context, value, _) {
+                    final url = value.text.trim();
+                    if (url.isEmpty || !url.startsWith('http')) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.network(
+                          url,
+                          height: 140,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            height: 80,
+                            color: _bg,
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'Gambar tidak dapat dimuat',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF6B7280),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 const SizedBox(height: 24),
                 Row(
                   children: [
@@ -188,6 +235,7 @@ class _SupplierScreenState extends State<SupplierScreen> {
                             'phone': optional(phone),
                             'email': optional(email),
                             'address': optional(address),
+                            'image_url': optional(image),
                           };
                           try {
                             final api = ApiClient(widget.session);
@@ -229,6 +277,7 @@ class _SupplierScreenState extends State<SupplierScreen> {
     phone.dispose();
     email.dispose();
     address.dispose();
+    image.dispose();
 
     if (saved == true) {
       _showMessage(editing ? 'Supplier diperbarui' : 'Supplier ditambahkan');
@@ -236,9 +285,16 @@ class _SupplierScreenState extends State<SupplierScreen> {
     }
   }
 
-  InputDecoration _fieldDecoration(String label, IconData icon) {
+  InputDecoration _fieldDecoration(
+    String label,
+    IconData icon, {
+    String? hint,
+    String? helper,
+  }) {
     return InputDecoration(
       labelText: label,
+      hintText: hint,
+      helperText: helper,
       prefixIcon: Icon(icon),
       filled: true,
       fillColor: _bg,
@@ -333,9 +389,16 @@ class _SupplierScreenState extends State<SupplierScreen> {
     );
   }
 
+  String? _imageUrl(Map<String, dynamic> supplier) {
+    final url = '${supplier['image_url'] ?? ''}'.trim();
+    if (url.isEmpty) return null;
+    return url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url';
+  }
+
   Widget _item(Map<String, dynamic> supplier) {
     final phone = '${supplier['phone'] ?? '-'}';
     final address = '${supplier['address'] ?? '-'}';
+    final imageUrl = _imageUrl(supplier);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -346,14 +409,23 @@ class _SupplierScreenState extends State<SupplierScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: 44,
+              height: 44,
               color: _bg,
-              borderRadius: BorderRadius.circular(12),
+              child: imageUrl == null
+                  ? const Icon(Icons.local_shipping, color: _green)
+                  : Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: _green,
+                      ),
+                    ),
             ),
-            child: const Icon(Icons.local_shipping, color: _green),
           ),
           const SizedBox(width: 12),
           Expanded(

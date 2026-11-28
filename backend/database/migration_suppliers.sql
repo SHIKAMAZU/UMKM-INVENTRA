@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS suppliers (
   phone       VARCHAR(30),
   email       VARCHAR(150),
   address     TEXT,
+  image_url   TEXT,
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
   updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
   CONSTRAINT suppliers_name_unique UNIQUE (name)

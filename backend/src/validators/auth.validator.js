@@ -12,6 +12,7 @@ export const registerBodySchema = z.object({
     .string()
     .min(6, 'Password minimal 6 karakter')
     .max(72, 'Password maksimal 72 karakter'),
+  role: z.enum(['customer', 'staff']).default('customer'),
 });
 
 export const loginBodySchema = z.object({

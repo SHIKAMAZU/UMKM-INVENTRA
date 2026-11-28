@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/session.dart';
+import 'customer/customer_home_screen.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
 
@@ -42,9 +43,12 @@ class _LoginScreenState extends State<LoginScreen> {
       await AuthService(ApiClient(widget.session))
           .login(_emailController.text.trim(), _passwordController.text);
       if (!mounted) return;
+      final isCustomer = widget.session.user?.role == 'customer';
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => HomeScreen(session: widget.session),
+          builder: (_) => isCustomer
+              ? CustomerHomeScreen(session: widget.session)
+              : HomeScreen(session: widget.session),
         ),
       );
     } on ApiException catch (error) {

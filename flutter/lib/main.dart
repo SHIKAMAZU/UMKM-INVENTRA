@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'screens/customer/customer_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/session.dart';
@@ -64,7 +65,9 @@ class StokTokoApp extends StatelessWidget {
         ),
       ),
       home: session.isLoggedIn
-          ? HomeScreen(session: session)
+          ? (session.user?.role == 'customer'
+                ? CustomerHomeScreen(session: session)
+                : HomeScreen(session: session))
           : LoginScreen(session: session),
     );
   }

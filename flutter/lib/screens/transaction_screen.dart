@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/api_config.dart';
 import '../services/api_client.dart';
 import '../services/session.dart';
 import 'notification_screen.dart';
@@ -66,6 +67,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
           'product':
               '${sale['item_count']} jenis • ${sale['total_quantity']} barang',
           'note': null,
+          'image_url': sale['image_url'],
         });
       }
 
@@ -84,9 +86,11 @@ class _TransactionScreenState extends State<TransactionScreen> {
             'code': '${isIn ? 'PO' : 'ADJ'}-${id.toString().padLeft(5, '0')}',
             'date': DateTime.tryParse('${move['created_at']}')?.toLocal(),
             'amount': 0.0,
-            'status': isIn ? 'Diproses' : 'Info',
-            'product': '${move['product_name']} • ${move['quantity']} pcs',
+            'quantity': (move['quantity'] as num).toInt(),
+            'status': isIn ? 'Stok Masuk' : 'Penyesuaian',
+            'product': '${move['product_name']}',
             'note': move['note'],
+            'image_url': move['image_url'],
           });
         }
       }
@@ -138,11 +142,22 @@ class _TransactionScreenState extends State<TransactionScreen> {
     if (mounted) await _load();
   }
 
+  String? _imageUrl(Map<String, dynamic> item) {
+    final url = '${item['image_url'] ?? ''}'.trim();
+    if (url.isEmpty) return null;
+    return url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url';
+  }
+
   void _showDetail(Map<String, dynamic> item) {
+    final imageUrl = _imageUrl(item);
+    final type = '${item['type']}';
+    final qty = (item['quantity'] as num?)?.toInt() ?? 0;
     final rows = [
       'Kode: ${item['code']}',
       'Tanggal: ${_formatDate(item['date'] as DateTime?)}',
       '${item['product']}',
+      if (type == 'in') 'Jumlah masuk: +$qty pcs',
+      if (type == 'adjust') 'Stok akhir: $qty pcs',
       'Status: ${item['status']}',
       if ((item['amount'] as num) > 0)
         'Total: ${_rupiah(item['amount'] as num)}',
@@ -157,6 +172,19 @@ class _TransactionScreenState extends State<TransactionScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (imageUrl != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    imageUrl,
+                    height: 140,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
             for (final row in rows)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -366,11 +394,27 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   Widget _item(Map<String, dynamic> item) {
     final type = '${item['type']}';
+    final imageUrl = _imageUrl(item);
     final icon = type == 'sale'
         ? Icons.shopping_cart
         : type == 'in'
         ? Icons.inventory_2
         : Icons.settings;
+
+    final amount = item['amount'] as num;
+    final qty = (item['quantity'] as num?)?.toInt() ?? 0;
+    final String valueText;
+    final Color valueColor;
+    if (type == 'sale') {
+      valueText = amount > 0 ? _rupiah(amount) : '—';
+      valueColor = const Color(0xFF111827);
+    } else if (type == 'in') {
+      valueText = '+$qty pcs';
+      valueColor = _green;
+    } else {
+      valueText = 'Stok: $qty';
+      valueColor = const Color(0xFF7C3AED);
+    }
 
     return GestureDetector(
       onTap: () => _showDetail(item),
@@ -383,14 +427,21 @@ class _TransactionScreenState extends State<TransactionScreen> {
         ),
         child: Row(
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: const BoxDecoration(
+            ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: Container(
+                width: 52,
+                height: 52,
                 color: _bg,
-                shape: BoxShape.circle,
+                child: imageUrl == null
+                    ? Icon(icon, color: _green, size: 26)
+                    : Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            Icon(icon, color: _green, size: 26),
+                      ),
               ),
-              child: Icon(icon, color: _green, size: 26),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -430,11 +481,11 @@ class _TransactionScreenState extends State<TransactionScreen> {
                 _statusPill('${item['status']}'),
                 const SizedBox(height: 6),
                 Text(
-                  _rupiah(item['amount'] as num),
-                  style: const TextStyle(
+                  valueText,
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF111827),
+                    color: valueColor,
                   ),
                 ),
               ],
@@ -455,7 +506,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
       bg = const Color(0xFFDDF4E8);
       fg = _green;
       icon = Icons.check_circle;
-    } else if (status == 'Diproses') {
+    } else if (status == 'Stok Masuk') {
       bg = const Color(0xFFE0F0FE);
       fg = const Color(0xFF1D6FD6);
       icon = Icons.schedule;

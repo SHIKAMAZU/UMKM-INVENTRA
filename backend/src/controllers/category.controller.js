@@ -4,7 +4,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/response.js';
 
 const SELECT_CATEGORY = `
-  SELECT c.id, c.name, c.description, c.created_at, c.updated_at,
+  SELECT c.id, c.name, c.description, c.image_url, c.created_at, c.updated_at,
          COUNT(p.id)::int AS product_count
   FROM categories c
   LEFT JOIN products p ON p.category_id = c.id
@@ -27,12 +27,14 @@ export const getCategory = asyncHandler(async (req, res) => {
 });
 
 export const createCategory = asyncHandler(async (req, res) => {
-  const { name, description } = req.validated.body;
+  const { name, description, image_url } = req.validated.body;
 
   try {
     const { rows } = await query(
-      'INSERT INTO categories (name, description) VALUES ($1, $2) RETURNING *',
-      [name, description ?? null]
+      `INSERT INTO categories (name, description, image_url)
+       VALUES ($1, $2, $3)
+       RETURNING *`,
+      [name, description ?? null, image_url ?? null]
     );
     sendSuccess(res, { status: 201, message: 'Kategori berhasil dibuat', data: rows[0] });
   } catch (err) {
@@ -45,7 +47,7 @@ export const createCategory = asyncHandler(async (req, res) => {
 
 export const updateCategory = asyncHandler(async (req, res) => {
   const { id } = req.validated.params;
-  const { name, description } = req.validated.body;
+  const { name, description, image_url } = req.validated.body;
 
   const fields = [];
   const values = [];
@@ -57,6 +59,10 @@ export const updateCategory = asyncHandler(async (req, res) => {
   if (description !== undefined) {
     values.push(description);
     fields.push(`description = $${values.length}`);
+  }
+  if (image_url !== undefined) {
+    values.push(image_url);
+    fields.push(`image_url = $${values.length}`);
   }
 
   values.push(id);

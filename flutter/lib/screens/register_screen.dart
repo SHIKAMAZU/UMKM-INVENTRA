@@ -26,6 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool _loading = false;
   bool _obscurePassword = true;
+  String _role = 'customer';
 
   @override
   void dispose() {
@@ -45,6 +46,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
+        role: _role,
       );
       if (!mounted) return;
       Navigator.of(context).pop(_emailController.text.trim());
@@ -199,6 +201,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ],
                             ),
                             const SizedBox(height: 20),
+                            const Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Daftar sebagai',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF55706A),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SegmentedButton<String>(
+                              segments: const [
+                                ButtonSegment(
+                                  value: 'customer',
+                                  label: Text('Pembeli'),
+                                  icon: Icon(Icons.shopping_bag_outlined),
+                                ),
+                                ButtonSegment(
+                                  value: 'staff',
+                                  label: Text('Pegawai'),
+                                  icon: Icon(Icons.badge_outlined),
+                                ),
+                              ],
+                              selected: {_role},
+                              onSelectionChanged: (value) =>
+                                  setState(() => _role = value.first),
+                              style: SegmentedButton.styleFrom(
+                                selectedBackgroundColor: _green,
+                                selectedForegroundColor: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
                             TextFormField(
                               controller: _nameController,
                               textInputAction: TextInputAction.next,

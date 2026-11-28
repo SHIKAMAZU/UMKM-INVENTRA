@@ -136,6 +136,12 @@ export const listSales = asyncHandler(async (req, res) => {
 
   const { rows } = await query(
     `SELECT s.id, s.user_id, u.name AS user_name, s.total, s.created_at,
+            (SELECT p.image_url
+               FROM sale_items si2
+               JOIN products p ON p.id = si2.product_id
+              WHERE si2.sale_id = s.id
+              ORDER BY si2.id
+              LIMIT 1) AS image_url,
             COUNT(si.id)::int AS item_count,
             COALESCE(SUM(si.quantity), 0)::int AS total_quantity
      FROM sales s

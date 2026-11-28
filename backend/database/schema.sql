@@ -10,10 +10,12 @@ BEGIN;
 -- ---------- ENUM ----------
 DO $$
 BEGIN
-  CREATE TYPE user_role AS ENUM ('admin', 'staff');
+  CREATE TYPE user_role AS ENUM ('admin', 'staff', 'customer');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
 END $$;
+
+ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'customer';
 
 DO $$
 BEGIN
@@ -22,7 +24,16 @@ EXCEPTION
   WHEN duplicate_object THEN NULL;
 END $$;
 
+DO $$
+BEGIN
+  CREATE TYPE order_status AS ENUM ('pending', 'diproses', 'selesai', 'dibatalkan');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
 -- ---------- RESET ----------
+DROP TABLE IF EXISTS order_items CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
 DROP TABLE IF EXISTS sale_items CASCADE;
 DROP TABLE IF EXISTS sales CASCADE;
 DROP TABLE IF EXISTS stock_movements CASCADE;
@@ -50,6 +61,7 @@ CREATE TABLE categories (
   id          BIGSERIAL PRIMARY KEY,
   name        VARCHAR(100) NOT NULL,
   description TEXT,
+  image_url   TEXT,
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
   updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
   CONSTRAINT categories_name_unique UNIQUE (name)
@@ -62,6 +74,7 @@ CREATE TABLE suppliers (
   phone       VARCHAR(30),
   email       VARCHAR(150),
   address     TEXT,
+  image_url   TEXT,
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
   updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
   CONSTRAINT suppliers_name_unique UNIQUE (name)
@@ -132,6 +145,37 @@ CREATE TABLE sale_items (
     REFERENCES products (id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
+-- ---------- ORDERS (PEMBELI) ----------
+CREATE TABLE orders (
+  id         BIGSERIAL PRIMARY KEY,
+  user_id    BIGINT        NOT NULL,
+  total      NUMERIC(14,2) NOT NULL DEFAULT 0,
+  status     order_status  NOT NULL DEFAULT 'pending',
+  note       TEXT,
+  created_at TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  CONSTRAINT orders_total_nonnegative CHECK (total >= 0),
+  CONSTRAINT orders_user_fk FOREIGN KEY (user_id)
+    REFERENCES users (id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+CREATE TABLE order_items (
+  id           BIGSERIAL PRIMARY KEY,
+  order_id     BIGINT        NOT NULL,
+  product_id   BIGINT        NOT NULL,
+  product_name VARCHAR(150)  NOT NULL,
+  price        NUMERIC(12,2) NOT NULL,
+  quantity     INTEGER       NOT NULL,
+  subtotal     NUMERIC(14,2) NOT NULL,
+  CONSTRAINT order_items_quantity_positive CHECK (quantity > 0),
+  CONSTRAINT order_items_price_nonnegative CHECK (price >= 0),
+  CONSTRAINT order_items_subtotal_nonnegative CHECK (subtotal >= 0),
+  CONSTRAINT order_items_order_fk FOREIGN KEY (order_id)
+    REFERENCES orders (id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT order_items_product_fk FOREIGN KEY (product_id)
+    REFERENCES products (id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
 -- ---------- INDEX ----------
 CREATE INDEX idx_users_role ON users (role);
 CREATE INDEX idx_suppliers_name ON suppliers (lower(name));
@@ -142,6 +186,11 @@ CREATE INDEX idx_stock_movements_created_at ON stock_movements (created_at DESC)
 CREATE INDEX idx_sales_created_at ON sales (created_at DESC);
 CREATE INDEX idx_sale_items_sale_id ON sale_items (sale_id);
 CREATE INDEX idx_sale_items_product_id ON sale_items (product_id);
+CREATE INDEX idx_orders_user_id ON orders (user_id);
+CREATE INDEX idx_orders_status ON orders (status);
+CREATE INDEX idx_orders_created_at ON orders (created_at DESC);
+CREATE INDEX idx_order_items_order_id ON order_items (order_id);
+CREATE INDEX idx_order_items_product_id ON order_items (product_id);
 
 -- ---------- TRIGGER updated_at ----------
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
@@ -165,6 +214,10 @@ CREATE TRIGGER trg_suppliers_updated_at
 
 CREATE TRIGGER trg_products_updated_at
   BEFORE UPDATE ON products
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER trg_orders_updated_at
+  BEFORE UPDATE ON orders
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 COMMIT;

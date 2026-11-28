@@ -16,15 +16,15 @@ const toPublicUser = (user) => ({
 });
 
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.validated.body;
+  const { name, email, password, role } = req.validated.body;
   const passwordHash = await bcrypt.hash(password, 10);
 
   try {
     const { rows } = await query(
       `INSERT INTO users (name, email, password_hash, role)
-       VALUES ($1, $2, $3, 'staff')
+       VALUES ($1, $2, $3, $4)
        RETURNING id, name, email, role, is_active, created_at`,
-      [name, email, passwordHash]
+      [name, email, passwordHash, role]
     );
 
     sendSuccess(res, {

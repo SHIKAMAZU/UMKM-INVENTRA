@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/api_config.dart';
 import '../services/api_client.dart';
 import '../services/session.dart';
 
@@ -147,6 +148,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     final total = (sale['total'] as num).toDouble();
     final itemCount = (sale['item_count'] as num).toInt();
     final totalQuantity = (sale['total_quantity'] as num).toInt();
+    final url = '${sale['image_url'] ?? ''}'.trim();
+    final imageUrl = url.isEmpty
+        ? null
+        : (url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -157,14 +162,21 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: 44,
+              height: 44,
               color: _bg,
-              borderRadius: BorderRadius.circular(12),
+              child: imageUrl == null
+                  ? const Icon(Icons.receipt_long, color: _green)
+                  : Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.receipt_long, color: _green),
+                    ),
             ),
-            child: const Icon(Icons.receipt_long, color: _green),
           ),
           const SizedBox(width: 12),
           Expanded(

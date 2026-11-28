@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query } from '../db/pool.js';
 import authRoutes from './auth.routes.js';
 import categoryRoutes from './category.routes.js';
+import orderRoutes from './order.routes.js';
 import productRoutes from './product.routes.js';
 import saleRoutes from './sale.routes.js';
 import stockRoutes from './stock.routes.js';
@@ -22,6 +23,7 @@ router.get('/health', async (req, res, next) => {
 router.use('/auth', authRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/products', productRoutes);
+router.use('/orders', orderRoutes);
 router.use('/sales', saleRoutes);
 router.use('/stock-movements', stockRoutes);
 router.use('/suppliers', supplierRoutes);

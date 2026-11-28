@@ -21,11 +21,20 @@ const email = z
 
 const address = z.string().trim().max(500, 'Alamat maksimal 500 karakter');
 
+const imageUrl = z
+  .string()
+  .trim()
+  .url('URL gambar harus berupa URL yang valid')
+  .max(1000, 'URL gambar maksimal 1000 karakter')
+  .nullable()
+  .optional();
+
 export const createSupplierBodySchema = z.object({
   name,
   phone: phone.optional().nullable(),
   email: email.optional().nullable(),
   address: address.optional().nullable(),
+  image_url: imageUrl,
 });
 
 export const updateSupplierBodySchema = z
@@ -34,6 +43,7 @@ export const updateSupplierBodySchema = z
     phone: phone.optional().nullable(),
     email: email.optional().nullable(),
     address: address.optional().nullable(),
+    image_url: imageUrl,
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Minimal satu field harus diisi',

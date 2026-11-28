@@ -4,6 +4,7 @@ import '../services/api_client.dart';
 import '../services/session.dart';
 import 'category_screen.dart';
 import 'notification_screen.dart';
+import 'order_admin_screen.dart';
 import 'product_screen.dart';
 import 'profile_screen.dart';
 import 'report_screen.dart';
@@ -79,6 +80,13 @@ class _HomeScreenState extends State<HomeScreen> {
   int _total(Map<String, dynamic> json) {
     final meta = json['meta'] as Map?;
     return (meta?['total'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+    if (mounted) _load();
   }
 
   Future<int> _countTodaySales(ApiClient api) async {
@@ -177,52 +185,37 @@ class _HomeScreenState extends State<HomeScreen> {
                               _menuTile(
                                 Icons.local_shipping,
                                 'Data Supplier',
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => SupplierScreen(
-                                        session: widget.session,
-                                      ),
-                                    ),
-                                  );
-                                },
+                                onTap: () => _open(
+                                  SupplierScreen(session: widget.session),
+                                ),
                               ),
                               _menuTile(
                                 Icons.category,
                                 'Kategori',
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => CategoryScreen(
-                                        session: widget.session,
-                                      ),
-                                    ),
-                                  );
-                                },
+                                onTap: () => _open(
+                                  CategoryScreen(session: widget.session),
+                                ),
                               ),
                               _menuTile(
                                 Icons.layers,
                                 'Kelola Stok',
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          StockScreen(session: widget.session),
-                                    ),
-                                  );
-                                },
+                                onTap: () => _open(
+                                  StockScreen(session: widget.session),
+                                ),
                               ),
                               _menuTile(
                                 Icons.bar_chart,
                                 'Laporan',
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          ReportScreen(session: widget.session),
-                                    ),
-                                  );
-                                },
+                                onTap: () => _open(
+                                  ReportScreen(session: widget.session),
+                                ),
+                              ),
+                              _menuTile(
+                                Icons.online_prediction,
+                                'Pesanan Online',
+                                onTap: () => _open(
+                                  OrderAdminScreen(session: widget.session),
+                                ),
                               ),
                             ],
                           ),
@@ -238,7 +231,11 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: _dark,
         unselectedItemColor: Colors.grey,
-        onTap: (index) => setState(() => _tab = index),
+        onTap: (index) {
+          final returningHome = index == 0 && _tab != 0;
+          setState(() => _tab = index);
+          if (returningHome) _load();
+        },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
