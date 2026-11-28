@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/customer/customer_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'services/cart.dart';
 import 'services/session.dart';
 
 Future<void> main() async {
@@ -10,6 +11,7 @@ Future<void> main() async {
 
   final session = Session();
   await session.load();
+  await cart.load();
 
   runApp(StokTokoApp(session: session));
 }
