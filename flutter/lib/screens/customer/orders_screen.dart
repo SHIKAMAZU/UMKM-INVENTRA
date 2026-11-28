@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../config/api_config.dart';
 import '../../services/api_client.dart';
@@ -87,6 +88,150 @@ class _OrdersScreenState extends State<OrdersScreen> {
     }
   }
 
+  String _paymentMethodLabel(String? method) {
+    switch (method) {
+      case 'transfer':
+        return 'Transfer Bank';
+      case 'ewallet':
+        return 'E-Wallet';
+      case 'cod':
+        return 'Bayar di Tempat (COD)';
+      default:
+        return '-';
+    }
+  }
+
+  String _paymentStatusLabel(String? status) {
+    switch (status) {
+      case 'menunggu_verifikasi':
+        return 'Menunggu Verifikasi';
+      case 'lunas':
+        return 'Lunas';
+      default:
+        return 'Belum Bayar';
+    }
+  }
+
+  String? _proofUrl(Map<String, dynamic> detail) {
+    final url = '${detail['payment_proof_url'] ?? ''}'.trim();
+    if (url.isEmpty) return null;
+    return url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url';
+  }
+
+  void _openImage(String url) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.network(
+              url,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const Padding(
+                padding: EdgeInsets.all(24),
+                child: Icon(Icons.broken_image_outlined, size: 48),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Tutup'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickProof(int orderId, BuildContext sheetContext) async {
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
+      if (file == null) return;
+
+      final bytes = await file.readAsBytes();
+      await ApiClient(widget.session).uploadBytes(
+        '/api/orders/$orderId/payment',
+        'image',
+        bytes,
+        file.name,
+      );
+      if (sheetContext.mounted) Navigator.pop(sheetContext);
+      if (!mounted) return;
+      _showMessage('Bukti pembayaran berhasil diunggah');
+      await _load();
+    } on ApiException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } catch (_) {
+      if (mounted) _showMessage('Gagal mengunggah bukti pembayaran');
+    }
+  }
+
+  Widget _detailInfo(Map<String, dynamic> detail) {
+    final method = _paymentMethodLabel(detail['payment_method'] as String?);
+    final payStatus =
+        _paymentStatusLabel(detail['payment_status'] as String?);
+    final shipping = (detail['shipping_cost'] as num?) ?? 0;
+    final address = '${detail['shipping_address'] ?? '-'}';
+    final phone = '${detail['phone'] ?? '-'}';
+    final proof = _proofUrl(detail);
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _bg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _infoLine(Icons.payment_outlined, 'Pembayaran: $method'),
+          const SizedBox(height: 4),
+          _infoLine(Icons.verified_outlined, 'Status bayar: $payStatus'),
+          const SizedBox(height: 4),
+          _infoLine(
+            Icons.local_shipping_outlined,
+            'Ongkos kirim: ${_rupiah(shipping)}',
+          ),
+          const SizedBox(height: 4),
+          _infoLine(Icons.location_on_outlined, address),
+          const SizedBox(height: 4),
+          _infoLine(Icons.phone_outlined, phone),
+          if (proof != null) ...[
+            const SizedBox(height: 4),
+            TextButton.icon(
+              onPressed: () => _openImage(proof),
+              icon: const Icon(Icons.receipt_long_outlined, size: 18),
+              label: const Text('Lihat bukti bayar'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _infoLine(IconData icon, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 14, color: const Color(0xFF6B7280)),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF374151),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Future<void> _openDetail(Map<String, dynamic> order) async {
     try {
       final json = await ApiClient(
@@ -137,6 +282,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       color: Color(0xFF6B7280),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  _detailInfo(detail),
                   const SizedBox(height: 16),
                   for (final item in items)
                     Padding(
@@ -178,6 +325,24 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       ),
                     ],
                   ),
+                  if ('${detail['status']}' != 'dibatalkan' &&
+                      '${detail['payment_status']}' != 'lunas' &&
+                      '${detail['payment_method']}' != 'cod') ...[
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () => _pickProof(
+                        (detail['id'] as num).toInt(),
+                        context,
+                      ),
+                      style: FilledButton.styleFrom(backgroundColor: _green),
+                      icon: const Icon(Icons.upload_file_outlined, size: 18),
+                      label: Text(
+                        _proofUrl(detail) == null
+                            ? 'Upload Bukti Bayar'
+                            : 'Ganti Bukti Bayar',
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -288,6 +453,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: _dark,
+                    ),
+                  ),
+                  Text(
+                    '${_paymentStatusLabel(order['payment_status'] as String?)}'
+                    ' • ${_paymentMethodLabel(order['payment_method'] as String?)}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF9CA3AF),
                     ),
                   ),
                 ],

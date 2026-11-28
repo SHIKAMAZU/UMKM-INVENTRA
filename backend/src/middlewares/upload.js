@@ -29,7 +29,7 @@ const storage = cloudinaryEnabled ? multer.memoryStorage() : diskStorage;
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-export const uploadProductImage = multer({
+const imageUploader = multer({
   storage,
   limits: { fileSize: MAX_FILE_SIZE },
   fileFilter: (req, file, cb) => {
@@ -38,4 +38,7 @@ export const uploadProductImage = multer({
     }
     cb(null, true);
   },
-}).single('image');
+});
+
+export const uploadProductImage = imageUploader.single('image');
+export const uploadPaymentProof = imageUploader.single('image');

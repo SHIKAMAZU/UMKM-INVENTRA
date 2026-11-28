@@ -109,20 +109,33 @@ Catatan:
 
 | Method | Endpoint | Akses |
 |---|---|---|
-| GET | `/api/orders?status=&page=1&limit=10` | login (customer lihat miliknya, admin/staff lihat semua) |
+| GET | `/api/orders?status=&payment_status=&search=&page=1&limit=10` | login (customer lihat miliknya, admin/staff lihat semua) |
 | GET | `/api/orders/:id` | login (customer hanya miliknya) |
 | POST | `/api/orders` | customer |
+| POST | `/api/orders/:id/payment` | customer (upload bukti, multipart field `image`) |
+| PUT | `/api/orders/:id/payment/verify` | admin |
 | PUT | `/api/orders/:id/status` | admin |
 
 Body POST:
 ```json
-{ "items": [{ "product_id": 1, "quantity": 2 }, { "product_id": 4, "quantity": 1 }] }
+{
+  "items": [{ "product_id": 1, "quantity": 2 }],
+  "payment_method": "transfer",
+  "shipping_address": "Jl. Melati No. 10, Bandung",
+  "phone": "081234567890",
+  "shipping_cost": 15000,
+  "note": "Tolong dibungkus rapi"
+}
 ```
 Catatan:
 - Pembeli (role `customer`) membuat pesanan; status awal `pending`.
-- Harga dan subtotal dihitung server; stok langsung berkurang dan tercatat di `stock_movements` tipe `out`.
+- `payment_method`: `transfer` | `cod` | `ewallet`.
+- Harga dan subtotal dihitung server, `total` = subtotal barang + `shipping_cost`.
+- Stok langsung berkurang dan tercatat di `stock_movements` tipe `out`.
 - Gagal jika stok salah satu produk tidak mencukupi (pesanan dibatalkan semua).
-- Body PUT: `{ "status": "diproses" | "selesai" | "dibatalkan" }`.
+- `payment_status`: `belum_bayar` → `menunggu_verifikasi` (setelah bukti diunggah) → `lunas` (setelah admin verifikasi).
+- Upload bukti: `POST /api/orders/:id/payment` dengan `multipart/form-data`, field `image` (JPG/PNG/WEBP, maks 5 MB).
+- Body PUT status: `{ "status": "diproses" | "selesai" | "dibatalkan" }`.
 - Saat pesanan `dibatalkan`, stok dikembalikan dan dicatat movement `in` "Pembatalan pesanan".
 
 ## Supplier

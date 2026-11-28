@@ -147,14 +147,24 @@ CREATE TABLE sale_items (
 
 -- ---------- ORDERS (PEMBELI) ----------
 CREATE TABLE orders (
-  id         BIGSERIAL PRIMARY KEY,
-  user_id    BIGINT        NOT NULL,
-  total      NUMERIC(14,2) NOT NULL DEFAULT 0,
-  status     order_status  NOT NULL DEFAULT 'pending',
-  note       TEXT,
-  created_at TIMESTAMPTZ   NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  id                BIGSERIAL PRIMARY KEY,
+  user_id           BIGINT        NOT NULL,
+  total             NUMERIC(14,2) NOT NULL DEFAULT 0,
+  status            order_status  NOT NULL DEFAULT 'pending',
+  note              TEXT,
+  payment_method    VARCHAR(30),
+  payment_proof_url TEXT,
+  payment_status    VARCHAR(20)   NOT NULL DEFAULT 'belum_bayar',
+  paid_at           TIMESTAMPTZ,
+  shipping_address  TEXT,
+  phone             VARCHAR(30),
+  shipping_cost     NUMERIC(14,2) NOT NULL DEFAULT 0,
+  created_at        TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ   NOT NULL DEFAULT now(),
   CONSTRAINT orders_total_nonnegative CHECK (total >= 0),
+  CONSTRAINT orders_shipping_cost_nonnegative CHECK (shipping_cost >= 0),
+  CONSTRAINT orders_payment_status_check
+    CHECK (payment_status IN ('belum_bayar', 'menunggu_verifikasi', 'lunas')),
   CONSTRAINT orders_user_fk FOREIGN KEY (user_id)
     REFERENCES users (id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
@@ -188,6 +198,7 @@ CREATE INDEX idx_sale_items_sale_id ON sale_items (sale_id);
 CREATE INDEX idx_sale_items_product_id ON sale_items (product_id);
 CREATE INDEX idx_orders_user_id ON orders (user_id);
 CREATE INDEX idx_orders_status ON orders (status);
+CREATE INDEX idx_orders_payment_status ON orders (payment_status);
 CREATE INDEX idx_orders_created_at ON orders (created_at DESC);
 CREATE INDEX idx_order_items_order_id ON order_items (order_id);
 CREATE INDEX idx_order_items_product_id ON order_items (product_id);

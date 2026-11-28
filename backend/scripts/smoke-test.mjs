@@ -181,6 +181,87 @@ async function main() {
   const notFound = await request('/api/products/99999999', { token: adminToken });
   check('produk tidak ada -> 404', notFound.status === 404);
 
+  const customerEmail = `customer-${suffix}@toko.test`;
+  const regCustomer = await request('/api/auth/register', {
+    method: 'POST',
+    body: { name: 'Customer Uji', email: customerEmail, password: 'customer123' },
+  });
+  check('register customer -> 201', regCustomer.status === 201, JSON.stringify(regCustomer.json));
+  const customerToken = await login(customerEmail, 'customer123');
+  check('login customer', Boolean(customerToken));
+
+  const orderProduct = products.json?.data?.find((item) => item.stock > 0);
+  check('produk seed tersedia untuk order', Boolean(orderProduct));
+
+  const orderBody = (productId) => ({
+    items: [{ product_id: productId, quantity: 1 }],
+    payment_method: 'transfer',
+    shipping_address: 'Jl. Uji No. 1, Bandung',
+    phone: '081234567890',
+    shipping_cost: 10000,
+  });
+
+  const staffOrder = await request('/api/orders', {
+    method: 'POST',
+    token: staffToken,
+    body: orderBody(orderProduct?.id ?? 1),
+  });
+  check('staff POST order -> 403', staffOrder.status === 403, JSON.stringify(staffOrder.json));
+
+  if (orderProduct) {
+    const order = await request('/api/orders', {
+      method: 'POST',
+      token: customerToken,
+      body: orderBody(orderProduct.id),
+    });
+    check(
+      'customer POST order -> 201 pending',
+      order.status === 201 && order.json?.data?.status === 'pending',
+      JSON.stringify(order.json)
+    );
+
+    const orderId = order.json?.data?.id;
+    check(
+      'total order = subtotal + ongkir',
+      order.json?.data?.total === Number(orderProduct.price) + 10000,
+      JSON.stringify(order.json?.data)
+    );
+
+    const proofForm = new FormData();
+    proofForm.append('image', new Blob([png], { type: 'image/png' }), 'bukti.png');
+    const proof = await request(`/api/orders/${orderId}/payment`, {
+      method: 'POST',
+      token: customerToken,
+      form: proofForm,
+    });
+    check(
+      'customer upload bukti bayar -> 200 menunggu_verifikasi',
+      proof.status === 200 && proof.json?.data?.payment_status === 'menunggu_verifikasi',
+      JSON.stringify(proof.json)
+    );
+
+    const customerVerify = await request(`/api/orders/${orderId}/payment/verify`, {
+      method: 'PUT',
+      token: customerToken,
+      body: {},
+    });
+    check('customer verifikasi pembayaran -> 403', customerVerify.status === 403);
+
+    const verify = await request(`/api/orders/${orderId}/payment/verify`, {
+      method: 'PUT',
+      token: adminToken,
+      body: {},
+    });
+    check(
+      'admin verifikasi pembayaran -> 200 lunas',
+      verify.status === 200 && verify.json?.data?.payment_status === 'lunas',
+      JSON.stringify(verify.json)
+    );
+
+    const orderDetail = await request(`/api/orders/${orderId}`, { token: customerToken });
+    check('customer GET detail pesanan -> 200', orderDetail.status === 200);
+  }
+
   const del = await request(`/api/products/${productId}`, { method: 'DELETE', token: adminToken });
   check('admin DELETE product -> 200', del.status === 200);
 
