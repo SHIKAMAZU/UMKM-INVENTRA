@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../services/api_client.dart';
 import '../services/session.dart';
+import 'order_admin_screen.dart';
 
 const _dark = Color(0xFF0B5D4E);
+const _green = Color(0xFF0E7A5F);
 const _bg = Color(0xFFE6F7EF);
 
 class NotificationScreen extends StatefulWidget {
@@ -19,6 +21,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _items = [];
+  List<Map<String, dynamic>> _orders = [];
+  int _orderTotal = 0;
 
   @override
   void initState() {
@@ -33,12 +37,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
     });
 
     try {
-      final json = await ApiClient(
-        widget.session,
-      ).get('/api/products?low_stock=true&limit=20');
+      final api = ApiClient(widget.session);
+      final low = await api.get('/api/products?low_stock=true&limit=20');
+      final orders = await api.get('/api/orders?status=pending&limit=20');
       if (!mounted) return;
+
+      final meta = orders['meta'] as Map?;
       setState(() {
-        _items = (json['data'] as List).cast<Map<String, dynamic>>();
+        _items = (low['data'] as List).cast<Map<String, dynamic>>();
+        _orders = (orders['data'] as List).cast<Map<String, dynamic>>();
+        _orderTotal = (meta?['total'] as num?)?.toInt() ?? _orders.length;
         _loading = false;
       });
     } on ApiException catch (error) {
@@ -54,6 +62,32 @@ class _NotificationScreenState extends State<NotificationScreen> {
         _loading = false;
       });
     }
+  }
+
+  String _rupiah(num value) {
+    final digits = value.toStringAsFixed(0);
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write('.');
+      buffer.write(digits[i]);
+    }
+    return 'Rp $buffer';
+  }
+
+  String _orderTime(Map<String, dynamic> order) {
+    final date = DateTime.tryParse('${order['created_at']}')?.toLocal();
+    if (date == null) return '-';
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${two(date.day)}/${two(date.month)} ${two(date.hour)}:${two(date.minute)}';
+  }
+
+  Future<void> _openOrders() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OrderAdminScreen(session: widget.session),
+      ),
+    );
+    if (mounted) _load();
   }
 
   @override
@@ -72,7 +106,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           ? _errorView()
           : RefreshIndicator(
               onRefresh: _load,
-              child: _items.isEmpty
+              child: _items.isEmpty && _orders.isEmpty
                   ? ListView(
                       padding: const EdgeInsets.all(20),
                       children: const [
@@ -88,37 +122,147 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   : ListView(
                       padding: const EdgeInsets.all(20),
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDDF4E8),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.warning_amber_rounded,
-                                color: Colors.orange,
-                                size: 32,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'Ada ${_items.length} barang yang stoknya '
-                                  'hampir habis.',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        for (final item in _items) _item(item),
+                        if (_orders.isNotEmpty) ...[
+                          _sectionTitle('Pesanan Baru', _orderTotal),
+                          const SizedBox(height: 10),
+                          for (final order in _orders) _orderItem(order),
+                          const SizedBox(height: 20),
+                        ],
+                        if (_items.isNotEmpty) ...[
+                          _sectionTitle('Stok Menipis', _items.length),
+                          const SizedBox(height: 10),
+                          _stockBanner(),
+                          const SizedBox(height: 12),
+                          for (final item in _items) _item(item),
+                        ],
                       ],
                     ),
             ),
+    );
+  }
+
+  Widget _sectionTitle(String label, int count) {
+    return Row(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: _green,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            '$count',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _orderItem(Map<String, dynamic> order) {
+    final count = (order['item_count'] as num?)?.toInt() ?? 0;
+    final qty = (order['total_quantity'] as num?)?.toInt() ?? 0;
+
+    return GestureDetector(
+      onTap: _openOrders,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.shopping_bag_outlined, color: Color(0xFFB45309)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Pesanan #${order['id']} • ${order['user_name'] ?? '-'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    '$count jenis • $qty barang • ${_orderTime(order)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF6B7280),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _rupiah((order['total'] as num?) ?? 0),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _dark,
+                    fontSize: 13,
+                  ),
+                ),
+                const Text(
+                  'Menunggu',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFFB45309),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stockBanner() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFDDF4E8),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.orange,
+            size: 32,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Ada ${_items.length} barang yang stoknya hampir habis.',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -32,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _totalProducts = 0;
   int _todaySales = 0;
   int _lowCount = 0;
+  int _pendingOrders = 0;
   List<Map<String, dynamic>> _lowStock = [];
 
   @override
@@ -52,12 +53,14 @@ class _HomeScreenState extends State<HomeScreen> {
       final api = ApiClient(widget.session);
       final all = await api.get('/api/products?limit=1');
       final low = await api.get('/api/products?low_stock=true&limit=5');
+      final pending = await api.get('/api/orders?status=pending&limit=1');
       final today = await _countTodaySales(api);
 
       if (!mounted) return;
       setState(() {
         _totalProducts = _total(all);
         _lowCount = _total(low);
+        _pendingOrders = _total(pending);
         _lowStock = (low['data'] as List).cast<Map<String, dynamic>>();
         _todaySales = today;
         _loading = false;
@@ -300,7 +303,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: _dark,
               ),
             ),
-            if (_lowCount > 0)
+            if (_lowCount > 0 || _pendingOrders > 0)
               Positioned(
                 top: 10,
                 right: 10,
