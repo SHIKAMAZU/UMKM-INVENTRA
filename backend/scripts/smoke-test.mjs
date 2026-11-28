@@ -260,6 +260,43 @@ async function main() {
 
     const orderDetail = await request(`/api/orders/${orderId}`, { token: customerToken });
     check('customer GET detail pesanan -> 200', orderDetail.status === 200);
+
+    const stockBefore = (await request(`/api/products/${orderProduct.id}`, { token: adminToken }))
+      .json?.data?.stock;
+
+    const orderToCancel = await request('/api/orders', {
+      method: 'POST',
+      token: customerToken,
+      body: orderBody(orderProduct.id),
+    });
+    check('customer POST order kedua -> 201', orderToCancel.status === 201);
+    const cancelId = orderToCancel.json?.data?.id;
+
+    const stockAfterOrder = (await request(`/api/products/${orderProduct.id}`, { token: adminToken }))
+      .json?.data?.stock;
+    check('stok berkurang saat order dibuat', stockAfterOrder === stockBefore - 1);
+
+    const cancel = await request(`/api/orders/${cancelId}/cancel`, {
+      method: 'PUT',
+      token: customerToken,
+      body: {},
+    });
+    check(
+      'customer batal pesanan -> 200 dibatalkan',
+      cancel.status === 200 && cancel.json?.data?.status === 'dibatalkan',
+      JSON.stringify(cancel.json)
+    );
+
+    const stockAfterCancel = (await request(`/api/products/${orderProduct.id}`, { token: adminToken }))
+      .json?.data?.stock;
+    check('stok kembali setelah batal', stockAfterCancel === stockBefore);
+
+    const cancelAgain = await request(`/api/orders/${cancelId}/cancel`, {
+      method: 'PUT',
+      token: customerToken,
+      body: {},
+    });
+    check('batal dua kali -> 400', cancelAgain.status === 400);
   }
 
   const del = await request(`/api/products/${productId}`, { method: 'DELETE', token: adminToken });

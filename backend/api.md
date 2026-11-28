@@ -112,6 +112,7 @@ Catatan:
 | GET | `/api/orders?status=&payment_status=&search=&page=1&limit=10` | login (customer lihat miliknya, admin/staff lihat semua) |
 | GET | `/api/orders/:id` | login (customer hanya miliknya) |
 | POST | `/api/orders` | customer |
+| PUT | `/api/orders/:id/cancel` | customer (hanya pesanan miliknya berstatus `pending`) |
 | POST | `/api/orders/:id/payment` | customer (upload bukti, multipart field `image`) |
 | PUT | `/api/orders/:id/payment/verify` | admin |
 | PUT | `/api/orders/:id/status` | admin |
@@ -134,6 +135,7 @@ Catatan:
 - Stok langsung berkurang dan tercatat di `stock_movements` tipe `out`.
 - Gagal jika stok salah satu produk tidak mencukupi (pesanan dibatalkan semua).
 - `payment_status`: `belum_bayar` → `menunggu_verifikasi` (setelah bukti diunggah) → `lunas` (setelah admin verifikasi).
+- Customer dapat membatalkan pesanannya sendiri via `PUT /api/orders/:id/cancel` selama status masih `pending`; stok dikembalikan.
 - Upload bukti: `POST /api/orders/:id/payment` dengan `multipart/form-data`, field `image` (JPG/PNG/WEBP, maks 5 MB).
 - Body PUT status: `{ "status": "diproses" | "selesai" | "dibatalkan" }`.
 - Saat pesanan `dibatalkan`, stok dikembalikan dan dicatat movement `in` "Pembatalan pesanan".

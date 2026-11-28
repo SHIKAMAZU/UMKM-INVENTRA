@@ -232,6 +232,42 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
+  Future<void> _cancelOrder(int orderId, BuildContext sheetContext) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Batalkan Pesanan'),
+        content: const Text(
+          'Pesanan akan dibatalkan dan stok barang dikembalikan. Lanjutkan?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Tidak'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB91C1C)),
+            child: const Text('Batalkan'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    try {
+      await ApiClient(
+        widget.session,
+      ).put('/api/orders/$orderId/cancel', {});
+      if (sheetContext.mounted) Navigator.pop(sheetContext);
+      if (!mounted) return;
+      _showMessage('Pesanan berhasil dibatalkan');
+      await _load();
+    } on ApiException catch (error) {
+      if (mounted) _showMessage(error.message);
+    }
+  }
+
   Future<void> _openDetail(Map<String, dynamic> order) async {
     try {
       final json = await ApiClient(
@@ -341,6 +377,21 @@ class _OrdersScreenState extends State<OrdersScreen> {
                             ? 'Upload Bukti Bayar'
                             : 'Ganti Bukti Bayar',
                       ),
+                    ),
+                  ],
+                  if ('${detail['status']}' == 'pending') ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _cancelOrder(
+                        (detail['id'] as num).toInt(),
+                        context,
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFFB91C1C),
+                        side: const BorderSide(color: Color(0xFFFECACA)),
+                      ),
+                      icon: const Icon(Icons.cancel_outlined, size: 18),
+                      label: const Text('Batalkan Pesanan'),
                     ),
                   ],
                 ],

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  cancelOrder,
   createOrder,
   getOrder,
   listOrders,
@@ -30,6 +31,13 @@ router.post(
   authorize('customer'),
   validate({ body: createOrderBodySchema }),
   createOrder
+);
+
+router.put(
+  '/:id/cancel',
+  authorize('customer'),
+  validate({ params: idParamSchema }),
+  cancelOrder
 );
 
 router.post(

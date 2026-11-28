@@ -307,6 +307,40 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
   });
 });
 
+export const cancelOrder = asyncHandler(async (req, res) => {
+  const { id } = req.validated.params;
+
+  const order = await withTransaction(async (client) => {
+    const { rows } = await client.query(
+      'SELECT id, user_id, status FROM orders WHERE id = $1 FOR UPDATE',
+      [id]
+    );
+    const current = rows[0];
+
+    if (!current || current.user_id !== req.user.id) {
+      throw new AppError(404, 'Pesanan tidak ditemukan');
+    }
+    if (current.status === 'dibatalkan') {
+      throw new AppError(400, 'Pesanan sudah dibatalkan');
+    }
+    if (current.status !== 'pending') {
+      throw new AppError(400, 'Pesanan hanya bisa dibatalkan sebelum diproses');
+    }
+
+    await restoreOrderStock(client, id, req.user.id, 'Pembatalan pesanan');
+    await client.query("UPDATE orders SET status = 'dibatalkan' WHERE id = $1", [id]);
+
+    const detail = await findOrderDetail(id, client);
+    const items = await findOrderItems(id, client);
+    return { ...detail, items };
+  });
+
+  sendSuccess(res, {
+    message: 'Pesanan berhasil dibatalkan',
+    data: order,
+  });
+});
+
 export const uploadOrderPayment = asyncHandler(async (req, res) => {
   const { id } = req.validated.params;
 
