@@ -110,6 +110,7 @@ Catatan:
 | Method | Endpoint | Akses |
 |---|---|---|
 | GET | `/api/orders?status=&payment_status=&search=&page=1&limit=10` | login (customer lihat miliknya, admin/staff lihat semua) |
+| GET | `/api/orders/payment-info` | login (tujuan bayar transfer/e-wallet) |
 | GET | `/api/orders/:id` | login (customer hanya miliknya) |
 | POST | `/api/orders` | customer |
 | PUT | `/api/orders/:id/cancel` | customer (hanya pesanan miliknya berstatus `pending`) |
@@ -135,6 +136,8 @@ Catatan:
 - Stok langsung berkurang dan tercatat di `stock_movements` tipe `out`.
 - Gagal jika stok salah satu produk tidak mencukupi (pesanan dibatalkan semua).
 - `payment_status`: `belum_bayar` → `menunggu_verifikasi` (setelah bukti diunggah) → `lunas` (setelah admin verifikasi).
+- Tujuan bayar transfer & e-wallet diambil dari env `BANK_*` dan `EWALLET_*` (lihat `.env.example`).
+- COD: tidak perlu bukti; admin bisa menandai lunas kapan saja, dan otomatis `lunas` saat pesanan `selesai`.
 - Customer dapat membatalkan pesanannya sendiri via `PUT /api/orders/:id/cancel` selama status masih `pending`; stok dikembalikan.
 - Upload bukti: `POST /api/orders/:id/payment` dengan `multipart/form-data`, field `image` (JPG/PNG/WEBP, maks 5 MB).
 - Body PUT status: `{ "status": "diproses" | "selesai" | "dibatalkan" }`.

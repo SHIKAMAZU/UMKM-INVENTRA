@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../config/api_config.dart';
 import '../../services/api_client.dart';
+import '../../services/payment_info.dart';
 import '../../services/session.dart';
 
 const _dark = Color(0xFF0B5D4E);
@@ -143,7 +144,35 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
-  Future<void> _pickProof(int orderId, BuildContext sheetContext) async {
+  Future<void> _pickProof(
+    int orderId,
+    BuildContext sheetContext,
+    String method,
+  ) async {
+    final info = await fetchPaymentInfo(widget.session);
+    final instruction =
+        info?.instructionFor(method) ?? 'Unggah bukti pembayaran.';
+
+    if (!mounted) return;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Upload Bukti Bayar'),
+        content: Text(instruction),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Pilih Gambar'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true) return;
+
     try {
       final file = await ImagePicker().pickImage(
         source: ImageSource.gallery,
@@ -369,6 +398,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       onPressed: () => _pickProof(
                         (detail['id'] as num).toInt(),
                         context,
+                        '${detail['payment_method']}',
                       ),
                       style: FilledButton.styleFrom(backgroundColor: _green),
                       icon: const Icon(Icons.upload_file_outlined, size: 18),

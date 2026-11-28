@@ -6,6 +6,7 @@ import {
   publicIdFromUrl,
   uploadImageBuffer,
 } from '../config/cloudinary.js';
+import { env } from '../config/env.js';
 import { query, withTransaction } from '../db/pool.js';
 import { uploadRootDir } from '../middlewares/upload.js';
 import { AppError } from '../utils/AppError.js';
@@ -82,6 +83,23 @@ async function restoreOrderStock(client, orderId, userId, prefix) {
     );
   }
 }
+
+export const getPaymentInfo = asyncHandler(async (req, res) => {
+  sendSuccess(res, {
+    data: {
+      bank: {
+        name: env.payment.bank.name,
+        account_number: env.payment.bank.accountNumber,
+        account_name: env.payment.bank.accountName,
+      },
+      ewallet: {
+        provider: env.payment.ewallet.provider,
+        number: env.payment.ewallet.number,
+        account_name: env.payment.ewallet.accountName,
+      },
+    },
+  });
+});
 
 export const createOrder = asyncHandler(async (req, res) => {
   const {
@@ -294,6 +312,17 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
       await restoreOrderStock(client, id, req.user.id, 'Pembatalan pesanan');
     }
 
+    if (
+      status === 'selesai' &&
+      detail.payment_method === 'cod' &&
+      detail.payment_status !== 'lunas'
+    ) {
+      await client.query(
+        "UPDATE orders SET payment_status = 'lunas', paid_at = now() WHERE id = $1",
+        [id]
+      );
+    }
+
     await client.query('UPDATE orders SET status = $1 WHERE id = $2', [status, id]);
 
     const updated = await findOrderDetail(id, client);
@@ -397,7 +426,7 @@ export const verifyOrderPayment = asyncHandler(async (req, res) => {
   const { id } = req.validated.params;
 
   const { rows } = await query(
-    `SELECT id, status, payment_status, payment_proof_url
+    `SELECT id, status, payment_method, payment_status, payment_proof_url
      FROM orders WHERE id = $1`,
     [id]
   );
@@ -409,7 +438,7 @@ export const verifyOrderPayment = asyncHandler(async (req, res) => {
   if (order.status === 'dibatalkan') {
     throw new AppError(400, 'Pesanan sudah dibatalkan');
   }
-  if (!order.payment_proof_url) {
+  if (!order.payment_proof_url && order.payment_method !== 'cod') {
     throw new AppError(400, 'Belum ada bukti pembayaran untuk diverifikasi');
   }
 

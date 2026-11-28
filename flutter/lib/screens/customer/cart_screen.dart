@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../services/api_client.dart';
 import '../../services/cart.dart';
+import '../../services/payment_info.dart';
 import '../../services/session.dart';
 
 const _dark = Color(0xFF0B5D4E);
@@ -110,7 +111,7 @@ class _CartScreenState extends State<CartScreen> {
 
       if (!mounted) return;
       if (data.paymentMethod != 'cod') {
-        await _offerUploadProof(orderId);
+        await _offerUploadProof(orderId, data.paymentMethod);
       }
     } on ApiException catch (error) {
       if (mounted) _showMessage(error.message);
@@ -121,14 +122,18 @@ class _CartScreenState extends State<CartScreen> {
     }
   }
 
-  Future<void> _offerUploadProof(int orderId) async {
+  Future<void> _offerUploadProof(int orderId, String method) async {
+    final info = await fetchPaymentInfo(widget.session);
+    final instruction =
+        info?.instructionFor(method) ??
+        'Unggah bukti pembayaran agar pesanan segera diverifikasi admin.';
+
+    if (!mounted) return;
     final shouldUpload = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Upload Bukti Bayar'),
-        content: const Text(
-          'Unggah bukti transfer sekarang agar pesanan segera diverifikasi admin.',
-        ),
+        content: Text('$instruction\n\nUnggah bukti sekarang?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -541,6 +546,16 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                 onChanged: (value) {
                   if (value != null) setState(() => _paymentMethod = value);
                 },
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _paymentMethod == 'cod'
+                    ? 'Pembayaran tunai saat pesanan diterima.'
+                    : 'Instruksi tujuan bayar akan muncul setelah pesanan dibuat.',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF6B7280),
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(

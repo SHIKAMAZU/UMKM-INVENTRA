@@ -24,5 +24,17 @@ export const env = {
     secret: process.env.JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   },
+  payment: {
+    bank: {
+      name: process.env.BANK_NAME ?? 'BCA',
+      accountNumber: process.env.BANK_ACCOUNT_NUMBER ?? '1234567890',
+      accountName: process.env.BANK_ACCOUNT_NAME ?? 'Toko INVENTRA',
+    },
+    ewallet: {
+      provider: process.env.EWALLET_PROVIDER ?? 'DANA',
+      number: process.env.EWALLET_NUMBER ?? '081234567890',
+      accountName: process.env.EWALLET_ACCOUNT_NAME ?? 'Toko INVENTRA',
+    },
+  },
   uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
 };

@@ -3,6 +3,7 @@ import {
   cancelOrder,
   createOrder,
   getOrder,
+  getPaymentInfo,
   listOrders,
   updateOrderStatus,
   uploadOrderPayment,
@@ -24,6 +25,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/', validate({ query: orderQuerySchema }), listOrders);
+router.get('/payment-info', getPaymentInfo);
 router.get('/:id', validate({ params: idParamSchema }), getOrder);
 
 router.post(

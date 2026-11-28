@@ -315,7 +315,9 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
                       ),
                     ],
                   ),
-                  if ('${detail['payment_status']}' == 'menunggu_verifikasi') ...[
+                  if ('${detail['payment_status']}' == 'menunggu_verifikasi' ||
+                      ('${detail['payment_method']}' == 'cod' &&
+                          '${detail['payment_status']}' != 'lunas')) ...[
                     const SizedBox(height: 16),
                     FilledButton.icon(
                       onPressed: () => _verifyPayment(
@@ -324,7 +326,11 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
                       ),
                       style: FilledButton.styleFrom(backgroundColor: _green),
                       icon: const Icon(Icons.verified, size: 18),
-                      label: const Text('Verifikasi Pembayaran'),
+                      label: Text(
+                        '${detail['payment_method']}' == 'cod'
+                            ? 'Tandai Lunas'
+                            : 'Verifikasi Pembayaran',
+                      ),
                     ),
                   ],
                   if (status == 'pending' || status == 'diproses') ...[

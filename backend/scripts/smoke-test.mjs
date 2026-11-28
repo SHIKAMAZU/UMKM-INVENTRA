@@ -190,6 +190,15 @@ async function main() {
   const customerToken = await login(customerEmail, 'customer123');
   check('login customer', Boolean(customerToken));
 
+  const paymentInfo = await request('/api/orders/payment-info', { token: customerToken });
+  check(
+    'GET payment-info -> 200 rekening & e-wallet',
+    paymentInfo.status === 200 &&
+      Boolean(paymentInfo.json?.data?.bank?.account_number) &&
+      Boolean(paymentInfo.json?.data?.ewallet?.number),
+    JSON.stringify(paymentInfo.json)
+  );
+
   const orderProduct = products.json?.data?.find((item) => item.stock > 0);
   check('produk seed tersedia untuk order', Boolean(orderProduct));
 
@@ -297,6 +306,43 @@ async function main() {
       body: {},
     });
     check('batal dua kali -> 400', cancelAgain.status === 400);
+
+    const codOrder = await request('/api/orders', {
+      method: 'POST',
+      token: customerToken,
+      body: { ...orderBody(orderProduct.id), payment_method: 'cod' },
+    });
+    check('customer POST order COD -> 201', codOrder.status === 201, JSON.stringify(codOrder.json));
+    const codId = codOrder.json?.data?.id;
+
+    const codVerify = await request(`/api/orders/${codId}/payment/verify`, {
+      method: 'PUT',
+      token: adminToken,
+      body: {},
+    });
+    check(
+      'admin tandai lunas COD tanpa bukti -> 200',
+      codVerify.status === 200 && codVerify.json?.data?.payment_status === 'lunas',
+      JSON.stringify(codVerify.json)
+    );
+
+    const codOrder2 = await request('/api/orders', {
+      method: 'POST',
+      token: customerToken,
+      body: { ...orderBody(orderProduct.id), payment_method: 'cod' },
+    });
+    const codId2 = codOrder2.json?.data?.id;
+
+    const codFinish = await request(`/api/orders/${codId2}/status`, {
+      method: 'PUT',
+      token: adminToken,
+      body: { status: 'selesai' },
+    });
+    check(
+      'COD otomatis lunas saat selesai',
+      codFinish.status === 200 && codFinish.json?.data?.payment_status === 'lunas',
+      JSON.stringify(codFinish.json)
+    );
   }
 
   const del = await request(`/api/products/${productId}`, { method: 'DELETE', token: adminToken });
