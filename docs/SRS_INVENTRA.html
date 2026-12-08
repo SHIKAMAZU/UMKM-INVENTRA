@@ -718,7 +718,7 @@
   <tr><td>Data awal</td><td>Admin dan staff seed tersedia melalui <code>seed.sql</code>; akun customer dan staff dapat dibuat melalui registrasi.</td></tr>
   <tr><td>Mata uang</td><td>Semua harga menggunakan Rupiah dan disimpan sebagai <code>NUMERIC</code>.</td></tr>
   <tr><td>Basis data</td><td>Produksi menggunakan PostgreSQL Aiven dengan SSL. Lokal menggunakan PostgreSQL.</td></tr>
-  <tr><td>Penyimpanan gambar</td><td>Produksi disarankan menggunakan Cloudinary agar gambar produk dan bukti bayar tidak hilang saat instance restart.</td></tr>
+  <tr><td>Penyimpanan gambar</td><td>Produksi menggunakan Cloudinary agar gambar produk dan bukti bayar tidak hilang saat instance restart.</td></tr>
   <tr><td>Pembayaran manual</td><td>Nomor rekening bank dan e-wallet diatur melalui environment variable; customer membayar di luar aplikasi dan mengunggah bukti.</td></tr>
   <tr><td>Pengiriman</td><td>Ongkos kirim diisi manual pada checkout; aplikasi belum terintegrasi dengan jasa ekspedisi.</td></tr>
 </table>
@@ -1045,7 +1045,7 @@
 <p><b>Vercel (alternatif):</b> build web secara lokal dengan <code>flutter build web --release --dart-define=API_BASE_URL=...</code>, lalu deploy folder <code>build/web</code> sebagai static site. Pastikan URL API menggunakan HTTPS dan endpoint CORS dapat diakses.</p>
 
 <h3>4.5.6 Cloudinary</h3>
-<p>Pada lingkungan produksi, aktifkan Cloudinary agar gambar produk dan bukti pembayaran tidak hilang ketika instance backend restart. Isi <code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, dan <code>CLOUDINARY_API_SECRET</code>. Jika variabel kosong, backend menyimpan gambar di folder <code>uploads</code> lokal. Bukti bayar pesanan disimpan pada folder <code>stok-toko/orders</code> di Cloudinary. <b>Status saat ini:</b> Cloudinary belum diaktifkan di Vercel, sehingga gambar masih tersimpan di <code>uploads</code> lokal dan berisiko hilang saat instance restart.</p>
+<p>Pada lingkungan produksi, Cloudinary sudah aktif sehingga gambar produk dan bukti pembayaran tidak hilang ketika instance backend restart. Konfigurasi memakai <code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, dan <code>CLOUDINARY_API_SECRET</code>. Jika variabel kosong, backend menyimpan gambar di folder <code>uploads</code> lokal. Bukti bayar pesanan disimpan pada folder <code>stok-toko/orders</code> di Cloudinary. <b>Verifikasi:</b> uji unggah di produksi menghasilkan URL <code>https://res.cloudinary.com/...</code>.</p>
 
 <h3>4.5.7 Environment Variable</h3>
 <p class="table-title">Tabel 4.8 Environment Variable Produksi</p>
@@ -1092,9 +1092,9 @@
   <tr><td>Health check</td><td>https://inventra-stok-api.vercel.app/api/health</td><td>Database connected</td></tr>
   <tr><td>Repository GitHub</td><td>https://github.com/SHIKAMAZU/UMKM-INVENTRA</td><td>Aktif</td></tr>
   <tr><td>Database</td><td>Aiven PostgreSQL (private)</td><td>Aktif; kredensial tidak dipublikasikan</td></tr>
-  <tr><td>Penyimpanan gambar</td><td>Cloudinary (private)</td><td>Belum aktif; gambar masih disimpan di <code>uploads</code> lokal</td></tr>
+  <tr><td>Penyimpanan gambar</td><td>Cloudinary (private)</td><td>Aktif; uji unggah menghasilkan URL <code>res.cloudinary.com</code></td></tr>
 </table>
-<p class="muted">Catatan status: frontend, backend, dan database sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil. Cloudinary belum diaktifkan sehingga bukti bayar dan gambar produk masih memakai folder lokal sementara.</p>
+<p class="muted">Catatan status: frontend, backend, database, dan Cloudinary sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil. Uji unggah gambar ke produksi menghasilkan URL Cloudinary.</p>
 
 <h2 id="4-6-keamanan-dan-pemeliharaan">4.6 Keamanan dan Pemeliharaan</h2>
 <ul>
