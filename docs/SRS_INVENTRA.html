@@ -915,7 +915,7 @@
   <tr><td><code>lib/screens</code></td><td>Layar login, register, dashboard, produk, kategori, supplier, stok, transaksi, riwayat, notifikasi, laporan, profil, serta layar customer (katalog, keranjang, pesanan) dan pengelolaan pesanan admin.</td></tr>
   <tr><td><code>lib/services</code></td><td><code>ApiClient</code>, <code>AuthService</code>, <code>Session</code>, <code>Cart</code>, dan <code>PaymentInfo</code>.</td></tr>
   <tr><td><code>lib/main.dart</code></td><td>Entry point aplikasi dan konfigurasi tema.</td></tr>
-  <tr><td><code>test</code></td><td>Widget test untuk login dan registrasi.</td></tr>
+  <tr><td><code>test</code></td><td>Widget test untuk login, registrasi, dan profil responsif.</td></tr>
 </table>
 
 <p class="table-title">Tabel 4.6 Ringkasan Endpoint API</p>
@@ -988,7 +988,7 @@
 </table>
 
 <h3>4.4.4 Hasil dan Analisis</h3>
-<p>Seluruh skenario utama lulus tanpa cacat kritis. Pengujian API otomatis mencakup pemeriksaan autentikasi, master data, stok, penjualan, pesanan online, pembayaran, dan pembatalan; seluruhnya lulus. Widget test Flutter untuk login dan registrasi lulus. Analisis statis tidak menemukan error, dan build web berhasil. Pengujian manual menunjukkan pembatasan role admin, staff, dan customer berjalan sesuai harapan.</p>
+<p>Seluruh skenario utama lulus tanpa cacat kritis. Pengujian API otomatis mencakup pemeriksaan autentikasi, master data, stok, penjualan, pesanan online, pembayaran, dan pembatalan; seluruhnya lulus. Widget test Flutter untuk login, registrasi, dan profil responsif lulus. Analisis statis tidak menemukan error, dan build web berhasil. Pengujian manual menunjukkan pembatasan role admin, staff, dan customer berjalan sesuai harapan.</p>
 <div class="note">
   <b>Catatan pengujian:</b> supplier belum terhubung ke produk, layar manajemen pengguna belum tersedia di Flutter, pembayaran masih manual, dan notifikasi masih berupa daftar di aplikasi. Hal tersebut sudah dicatat sebagai batasan dan saran pengembangan, bukan cacat yang menghambat fungsi utama.
 </div>
