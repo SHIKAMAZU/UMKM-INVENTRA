@@ -13,8 +13,9 @@ Dokumen ini menjelaskan langkah deploy INVENTRA ke layanan gratis: **Aiven for P
 | Health check | https://inventra-stok-api.vercel.app/api/health | Database connected |
 | Database | Aiven for PostgreSQL - `pg-37025a25-project-crudd.a.aivencloud.com` | Aktif |
 | Repository | https://github.com/SHIKAMAZU/UMKM-INVENTRA | Aktif |
+| Penyimpanan gambar | Cloudinary | Belum aktif — gambar masih disimpan di `uploads` lokal; isi env Cloudinary lalu redeploy |
 
-> Catatan: deployment produksi sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil.
+> Catatan: frontend, backend, dan database sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil. Cloudinary belum diaktifkan sehingga bukti bayar/gambar produk masih memakai folder lokal sementara.
 
 ## 1. Prasyarat
 

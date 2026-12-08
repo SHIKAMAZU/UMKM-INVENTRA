@@ -232,7 +232,11 @@
     font-size: 11pt;
     color: #64748b;
   }
-</style>
+  .toc { list-style: none; padding-left: 0; margin: 0; }
+  .toc li { margin-bottom: 2pt; }
+  .toc .toc-lvl1 { font-weight: bold; margin-top: 5pt; }
+  .toc .toc-lvl2 { padding-left: 16pt; }
+  .toc a { color: #0b5d4e; text-decoration: none; }</style>
 </head>
 <body>
 
@@ -251,26 +255,65 @@
   <p class="cover-year">TAHUN AJARAN 2026/2027</p>
 </div>
 
-<h1 class="no-break">KATA PENGANTAR</h1>
+<h1 class="no-break" id="kata-pengantar">KATA PENGANTAR</h1>
 <p>Puji syukur ke hadirat Tuhan Yang Maha Esa karena atas rahmat dan karunia-Nya, penyusunan dokumen <i>Software Requirements Specification</i> (SRS) untuk sistem INVENTRA dapat diselesaikan dengan baik. Dokumen ini disusun sebagai acuan kebutuhan perangkat lunak, desain sistem, pengujian, dan deployment pada proyek Sistem Manajemen Informasi Stok Barang Toko.</p>
 <p>INVENTRA dirancang untuk membantu pengelola toko mencatat data produk, kategori, supplier, pergerakan stok, transaksi penjualan, dan laporan secara terpusat. Dokumen ini menjelaskan latar belakang, metode pengembangan, kebutuhan fungsional dan non-fungsional, rancangan sistem, struktur basis data, skenario pengujian, serta rencana deployment.</p>
 <p>Penyusun menyadari bahwa dokumen ini masih memiliki keterbatasan. Oleh karena itu, kritik dan saran yang membangun sangat diperlukan untuk penyempurnaan dokumen maupun aplikasi. Ucapan terima kasih disampaikan kepada guru mata pelajaran, pembimbing, serta pihak-pihak yang telah membantu proses penyusunan dokumen ini.</p>
 <p>Semoga dokumen ini bermanfaat dan dapat menjadi referensi yang jelas dalam pengembangan serta evaluasi sistem INVENTRA.</p>
 <p style="margin-top: 28pt; text-align: right;">November 2026<br><br><br>Penyusun</p>
 
-<h1>DAFTAR ISI</h1>
-<p class="toc-placeholder">[[TOC]]</p>
+<h1 id="daftar-isi">DAFTAR ISI</h1>
+<ul class="toc">
+  <li class="toc-lvl1"><a href="#kata-pengantar">KATA PENGANTAR</a></li>
+  <li class="toc-lvl1"><a href="#bab-i-pendahuluan">BAB I PENDAHULUAN</a></li>
+  <li class="toc-lvl2"><a href="#1-1-latar-belakang">1.1 Latar Belakang</a></li>
+  <li class="toc-lvl2"><a href="#1-2-rumusan-masalah">1.2 Rumusan Masalah</a></li>
+  <li class="toc-lvl2"><a href="#1-3-tujuan-penulisan-dokumen">1.3 Tujuan Penulisan Dokumen</a></li>
+  <li class="toc-lvl2"><a href="#1-4-manfaat-penulisan">1.4 Manfaat Penulisan</a></li>
+  <li class="toc-lvl2"><a href="#1-5-ruang-lingkup-dokumen">1.5 Ruang Lingkup Dokumen</a></li>
+  <li class="toc-lvl2"><a href="#1-6-sistematika-penulisan">1.6 Sistematika Penulisan</a></li>
+  <li class="toc-lvl1"><a href="#bab-ii-metode-pengembangan">BAB II METODE PENGEMBANGAN</a></li>
+  <li class="toc-lvl2"><a href="#2-1-metode-pengembangan">2.1 Metode Pengembangan</a></li>
+  <li class="toc-lvl2"><a href="#2-1-1-tahapan-scrum">2.1.1 Tahapan Scrum</a></li>
+  <li class="toc-lvl2"><a href="#2-2-jadwal-pengembangan">2.2 Jadwal Pengembangan</a></li>
+  <li class="toc-lvl2"><a href="#2-3-alasan-pemilihan-metode">2.3 Alasan Pemilihan Metode</a></li>
+  <li class="toc-lvl2"><a href="#2-4-tools-dan-lingkungan-pengembangan">2.4 Tools dan Lingkungan Pengembangan</a></li>
+  <li class="toc-lvl1"><a href="#bab-iii-analisis-kebutuhan">BAB III ANALISIS KEBUTUHAN</a></li>
+  <li class="toc-lvl2"><a href="#3-1-nama-sistem">3.1 Nama Sistem</a></li>
+  <li class="toc-lvl2"><a href="#3-2-ruang-lingkup-sistem">3.2 Ruang Lingkup Sistem</a></li>
+  <li class="toc-lvl2"><a href="#3-3-kebutuhan-fungsional">3.3 Kebutuhan Fungsional</a></li>
+  <li class="toc-lvl2"><a href="#3-4-kebutuhan-non-fungsional">3.4 Kebutuhan Non-Fungsional</a></li>
+  <li class="toc-lvl2"><a href="#3-5-batasan-sistem">3.5 Batasan Sistem</a></li>
+  <li class="toc-lvl2"><a href="#3-6-asumsi-dan-ketergantungan">3.6 Asumsi dan Ketergantungan</a></li>
+  <li class="toc-lvl1"><a href="#bab-iv-development">BAB IV DEVELOPMENT</a></li>
+  <li class="toc-lvl2"><a href="#4-1-desain-sistem">4.1 Desain Sistem</a></li>
+  <li class="toc-lvl2"><a href="#4-2-desain-database">4.2 Desain Database</a></li>
+  <li class="toc-lvl2"><a href="#4-3-struktur-project">4.3 Struktur Project</a></li>
+  <li class="toc-lvl2"><a href="#4-4-pengujian">4.4 Pengujian</a></li>
+  <li class="toc-lvl2"><a href="#4-5-deployment">4.5 Deployment</a></li>
+  <li class="toc-lvl2"><a href="#4-6-keamanan-dan-pemeliharaan">4.6 Keamanan dan Pemeliharaan</a></li>
+  <li class="toc-lvl1"><a href="#bab-v-penutup">BAB V PENUTUP</a></li>
+  <li class="toc-lvl2"><a href="#5-1-kesimpulan">5.1 Kesimpulan</a></li>
+  <li class="toc-lvl2"><a href="#5-1-1-saran-pengembangan">5.1.1 Saran Pengembangan</a></li>
+  <li class="toc-lvl2"><a href="#5-1-2-penutup">5.1.2 Penutup</a></li>
+  <li class="toc-lvl1"><a href="#5-2-lampiran">5.2 Lampiran</a></li>
+  <li class="toc-lvl2"><a href="#lampiran-a-akun-pengujian">Lampiran A. Akun Pengujian</a></li>
+  <li class="toc-lvl2"><a href="#lampiran-b-perintah-menjalankan-aplikasi">Lampiran B. Perintah Menjalankan Aplikasi</a></li>
+  <li class="toc-lvl2"><a href="#lampiran-c-screenshot-aplikasi">Lampiran C. Screenshot Aplikasi</a></li>
+  <li class="toc-lvl2"><a href="#lampiran-d-tautan-repository-dan-deployment">Lampiran D. Tautan Repository dan Deployment</a></li>
+  <li class="toc-lvl2"><a href="#lampiran-e-daftar-pustaka">Lampiran E. Daftar Pustaka</a></li>
+</ul>
 
-<h1>BAB I PENDAHULUAN</h1>
+<h1 id="bab-i-pendahuluan">BAB I PENDAHULUAN</h1>
 
-<h2>1.1 Latar Belakang</h2>
+<h2 id="1-1-latar-belakang">1.1 Latar Belakang</h2>
 <p>Perkembangan usaha retail dan toko kebutuhan sehari-hari mendorong peningkatan volume data yang harus dikelola setiap hari. Data produk, kategori, supplier, stok masuk, stok keluar, dan transaksi penjualan tidak lagi efektif jika dicatat secara manual pada buku atau lembar kerja yang terpisah. Pencatatan manual rentan terhadap kesalahan hitung, data ganda, kehilangan catatan, serta keterlambatan penyusunan laporan.</p>
 <p>Masalah utama yang sering muncul adalah ketidaksesuaian antara jumlah stok fisik dan jumlah stok tercatat. Kondisi ini dapat menyebabkan barang tidak tersedia saat dibutuhkan, penjualan terhenti, atau sebaliknya terjadi penumpukan stok. Selain itu, pemilik toko membutuhkan informasi stok menipis dan riwayat transaksi secara cepat untuk mengambil keputusan pembelian ulang.</p>
 <p>Pemanfaatan aplikasi manajemen stok berbasis web dan mobile menjadi salah satu solusi yang sesuai. Aplikasi dapat menyimpan data secara terpusat, membatasi akses berdasarkan peran, mencatat setiap perubahan stok, serta menyajikan laporan secara otomatis. Dengan demikian, proses operasional toko menjadi lebih cepat, konsisten, dan mudah diaudit.</p>
 <p>INVENTRA adalah sistem manajemen informasi stok barang toko yang dikembangkan menggunakan Flutter untuk antarmuka web dan Android, Express untuk REST API, serta PostgreSQL sebagai basis data. Sistem ini menyediakan fitur autentikasi tiga peran, pengelolaan master data, pergerakan stok, transaksi kasir, katalog dan pesanan online customer, pembayaran manual, pembatalan pesanan, notifikasi pesanan baru dan stok menipis, serta laporan ringkasan.</p>
 <p>Dokumen SRS ini disusun agar kebutuhan sistem terdokumentasi secara terstruktur. Dokumen menjadi dasar bagi pengembang, penguji, dan pihak sekolah dalam memahami ruang lingkup, batasan, rancangan, serta kriteria keberhasilan sistem INVENTRA.</p>
 
-<h2>1.2 Rumusan Masalah</h2>
+<h2 id="1-2-rumusan-masalah">1.2 Rumusan Masalah</h2>
 <ol>
   <li>Bagaimana merancang sistem manajemen stok barang toko yang dapat mencatat master data, pergerakan stok, dan transaksi penjualan secara terpusat?</li>
   <li>Bagaimana memastikan perubahan stok konsisten dengan transaksi penjualan dan memiliki riwayat yang dapat diaudit?</li>
@@ -279,7 +322,7 @@
   <li>Bagaimana menyiapkan aplikasi agar dapat diuji, di-deploy ke web, dan menggunakan basis data cloud?</li>
 </ol>
 
-<h2>1.3 Tujuan Penulisan Dokumen</h2>
+<h2 id="1-3-tujuan-penulisan-dokumen">1.3 Tujuan Penulisan Dokumen</h2>
 <ol>
   <li>Menjelaskan kebutuhan fungsional dan non-fungsional sistem INVENTRA secara lengkap.</li>
   <li>Menjadi acuan dalam perancangan antarmuka, API, basis data, dan alur bisnis aplikasi.</li>
@@ -287,17 +330,17 @@
   <li>Menjelaskan rencana deployment aplikasi web, backend, dan basis data cloud.</li>
 </ol>
 
-<h2>1.4 Manfaat Penulisan</h2>
+<h2 id="1-4-manfaat-penulisan">1.4 Manfaat Penulisan</h2>
 <ul>
   <li><b>Bagi sekolah:</b> menjadi contoh penerapan analisis kebutuhan dan dokumentasi perangkat lunak pada proyek siswa RPL.</li>
   <li><b>Bagi pengembang:</b> menjadi panduan implementasi yang konsisten antara kebutuhan, kode program, dan pengujian.</li>
   <li><b>Bagi pengguna:</b> memastikan aplikasi yang dibangun sesuai dengan kebutuhan operasional toko dan mudah digunakan.</li>
 </ul>
 
-<h2>1.5 Ruang Lingkup Dokumen</h2>
+<h2 id="1-5-ruang-lingkup-dokumen">1.5 Ruang Lingkup Dokumen</h2>
 <p>Dokumen ini membahas sistem INVENTRA untuk satu toko dan satu gudang. Cakupan utama meliputi autentikasi tiga peran (admin, staff, dan customer), dashboard operasional, kategori, supplier, produk, gambar produk, pergerakan stok, transaksi kasir, katalog dan keranjang belanja customer, pesanan online, pembayaran manual beserta bukti bayar, pengiriman, pembatalan pesanan, notifikasi pesanan baru, notifikasi stok menipis, laporan ringkasan, dan profil pengguna. Pembahasan deployment mencakup repository GitHub serta hosting Netlify untuk frontend, Vercel untuk backend, Aiven for PostgreSQL, dan Cloudinary untuk penyimpanan gambar.</p>
 
-<h2>1.6 Sistematika Penulisan</h2>
+<h2 id="1-6-sistematika-penulisan">1.6 Sistematika Penulisan</h2>
 <table>
   <tr><th style="width:18%;">Bab</th><th>Isi</th></tr>
   <tr><td>BAB I</td><td>Pendahuluan yang berisi latar belakang, rumusan masalah, tujuan, manfaat, ruang lingkup, dan sistematika penulisan.</td></tr>
@@ -308,13 +351,13 @@
 <tr><td>5.2 Lampiran</td><td>Akun uji, perintah menjalankan aplikasi, screenshot, tautan repository/deployment, dan daftar pustaka.</td></tr>
 </table>
 
-<h1>BAB II METODE PENGEMBANGAN</h1>
+<h1 id="bab-ii-metode-pengembangan">BAB II METODE PENGEMBANGAN</h1>
 
-<h2>2.1 Metode Pengembangan</h2>
+<h2 id="2-1-metode-pengembangan">2.1 Metode Pengembangan</h2>
 <p>Pengembangan INVENTRA menggunakan metode <b>Agile</b> dengan kerangka kerja <b>Scrum</b>. Agile dipilih karena kebutuhan sistem dapat berkembang selama proses pengembangan, terutama pada penyesuaian fitur, tampilan, dan aturan validasi. Scrum memberikan struktur kerja berupa sprint pendek yang memungkinkan pengujian dan perbaikan dilakukan secara bertahap.</p>
 <p>Dalam konteks proyek sekolah, tim dapat disederhanakan menjadi tiga peran. <i>Product Owner</i> berperan menentukan prioritas kebutuhan dan menerima hasil sprint. <i>Scrum Master</i> membantu menjaga proses kerja dan menghilangkan hambatan. <i>Development Team</i> bertanggung jawab merancang, membangun, dan menguji aplikasi. Setiap sprint menghasilkan increment yang dapat diuji.</p>
 
-<h2>2.1.1 Tahapan Scrum</h2>
+<h2 id="2-1-1-tahapan-scrum">2.1.1 Tahapan Scrum</h2>
 <ol>
   <li><b>Product Backlog:</b> daftar kebutuhan sistem yang disusun berdasarkan prioritas, seperti autentikasi, master data, stok, penjualan, laporan, dan deployment.</li>
   <li><b>Sprint Planning:</b> pemilihan item backlog yang akan dikerjakan dalam satu sprint serta penentuan target sprint.</li>
@@ -323,7 +366,7 @@
   <li><b>Sprint Retrospective:</b> evaluasi proses kerja untuk perbaikan sprint berikutnya.</li>
 </ol>
 
-<h2>2.2 Jadwal Pengembangan</h2>
+<h2 id="2-2-jadwal-pengembangan">2.2 Jadwal Pengembangan</h2>
 <p>Pengembangan dilaksanakan dalam empat sprint selama empat minggu, mulai 11 November sampai 9 Desember 2026. Setiap sprint berdurasi sekitar satu minggu dan menghasilkan increment yang dapat diuji.</p>
 
 <p class="table-title">Tabel 2.1 Rencana Sprint Pengembangan INVENTRA</p>
@@ -340,7 +383,7 @@
   <p class="caption">Gambar 2.1 Jadwal pengembangan INVENTRA selama empat minggu (11 November&ndash;9 Desember 2026)</p>
 </div>
 
-<h2>2.3 Alasan Pemilihan Metode</h2>
+<h2 id="2-3-alasan-pemilihan-metode">2.3 Alasan Pemilihan Metode</h2>
 <ul>
   <li>Kebutuhan sistem cukup dinamis dan memerlukan penyesuaian tampilan serta validasi selama pengembangan.</li>
   <li>Sprint pendek memungkinkan pengujian lebih awal sehingga kesalahan dapat diperbaiki sebelum fitur bertambah.</li>
@@ -348,7 +391,7 @@
   <li>Metode ini sesuai untuk tim kecil dengan waktu pengerjaan terbatas, seperti proyek sekolah.</li>
 </ul>
 
-<h2>2.4 Tools dan Lingkungan Pengembangan</h2>
+<h2 id="2-4-tools-dan-lingkungan-pengembangan">2.4 Tools dan Lingkungan Pengembangan</h2>
 <table>
   <tr><th style="width:24%;">Kategori</th><th style="width:30%;">Tools</th><th>Kegunaan</th></tr>
   <tr><td>Editor kode</td><td>Visual Studio Code</td><td>Menulis kode Flutter, JavaScript, SQL, dan dokumentasi.</td></tr>
@@ -363,12 +406,12 @@
   <tr><td>Dokumentasi</td><td>Word, PDF, draw.io/SVG</td><td>Menyusun SRS dan diagram.</td></tr>
 </table>
 
-<h1>BAB III ANALISIS KEBUTUHAN</h1>
+<h1 id="bab-iii-analisis-kebutuhan">BAB III ANALISIS KEBUTUHAN</h1>
 
-<h2>3.1 Nama Sistem</h2>
+<h2 id="3-1-nama-sistem">3.1 Nama Sistem</h2>
 <p>Nama sistem adalah <b>INVENTRA</b>, singkatan dari <i>Inventory Terpadu</i>. Nama ini dipilih karena sistem berfokus pada pengelolaan inventaris toko secara terpadu, mulai dari produk, stok, transaksi, hingga laporan. Tagline yang digunakan adalah <i>Sistem Manajemen Stok Barang Toko</i>.</p>
 
-<h2>3.2 Ruang Lingkup Sistem</h2>
+<h2 id="3-2-ruang-lingkup-sistem">3.2 Ruang Lingkup Sistem</h2>
 <table>
   <tr><th style="width:50%;">Termasuk dalam ruang lingkup</th><th>Tidak termasuk dalam ruang lingkup</th></tr>
   <tr>
@@ -408,7 +451,7 @@
   </tr>
 </table>
 
-<h2>3.3 Kebutuhan Fungsional</h2>
+<h2 id="3-3-kebutuhan-fungsional">3.3 Kebutuhan Fungsional</h2>
 <p>Kebutuhan fungsional menjelaskan layanan yang harus disediakan sistem. Prioritas menggunakan pendekatan MoSCoW: <i>Must</i> (wajib), <i>Should</i> (sebaiknya), dan <i>Could</i> (opsional).</p>
 
 <h3>3.3.1 Fitur Utama</h3>
@@ -614,7 +657,7 @@
   <li>Status pesanan menjadi <code>dibatalkan</code>; riwayat stok tetap menyimpan jejak pembatalan.</li>
 </ol>
 
-<h2>3.4 Kebutuhan Non-Fungsional</h2>
+<h2 id="3-4-kebutuhan-non-fungsional">3.4 Kebutuhan Non-Fungsional</h2>
 <h3>3.4.1 Kebutuhan Produk</h3>
 <p class="table-title">Tabel 3.6 Kebutuhan Non-Fungsional Produk</p>
 <table>
@@ -651,7 +694,7 @@
   <li>Kebenaran bukti bayar dan validitas nomor tujuan pembayaran menjadi tanggung jawab admin toko.</li>
 </ul>
 
-<h2>3.5 Batasan Sistem</h2>
+<h2 id="3-5-batasan-sistem">3.5 Batasan Sistem</h2>
 <ul>
   <li>Sistem ditujukan untuk satu toko dan satu gudang; belum mendukung multi-cabang.</li>
   <li>Supplier belum terhubung langsung ke produk dan belum ada purchase order. Tab <b>Pembelian</b> pada layar Transaksi hanya menampilkan riwayat stok masuk.</li>
@@ -668,7 +711,7 @@
   <li>Build iOS/macOS belum diverifikasi karena keterbatasan toolchain.</li>
 </ul>
 
-<h2>3.6 Asumsi dan Ketergantungan</h2>
+<h2 id="3-6-asumsi-dan-ketergantungan">3.6 Asumsi dan Ketergantungan</h2>
 <table>
   <tr><th style="width:22%;">Asumsi</th><th>Penjelasan</th></tr>
   <tr><td>Koneksi internet</td><td>Aplikasi web dan Android memerlukan koneksi ke REST API. Mode offline belum tersedia.</td></tr>
@@ -680,9 +723,9 @@
   <tr><td>Pengiriman</td><td>Ongkos kirim diisi manual pada checkout; aplikasi belum terintegrasi dengan jasa ekspedisi.</td></tr>
 </table>
 
-<h1>BAB IV DEVELOPMENT</h1>
+<h1 id="bab-iv-development">BAB IV DEVELOPMENT</h1>
 
-<h2>4.1 Desain Sistem</h2>
+<h2 id="4-1-desain-sistem">4.1 Desain Sistem</h2>
 <h3>4.1.1 Arsitektur Sistem</h3>
 <p>INVENTRA menggunakan arsitektur tiga lapis. Lapisan klien berupa aplikasi Flutter yang berjalan di browser atau Android untuk tiga peran: customer, staff, dan admin. Lapisan aplikasi berupa REST API Express yang menangani autentikasi, validasi, aturan bisnis, pesanan online, pembayaran manual, dan akses database. Lapisan data berupa PostgreSQL. Gambar produk, gambar kategori/supplier, dan bukti bayar dapat disimpan di Cloudinary atau folder lokal backend.</p>
 <div class="figure">
@@ -741,7 +784,7 @@
   <tr><td>Session</td><td><code>lib/services/session.dart</code></td><td>Menyimpan token dan data pengguna secara lokal.</td></tr>
 </table>
 
-<h2>4.2 Desain Database</h2>
+<h2 id="4-2-desain-database">4.2 Desain Database</h2>
 <h3>4.2.1 Entity Relationship Diagram</h3>
 <p>Basis data INVENTRA terdiri dari sembilan tabel utama: <code>users</code>, <code>categories</code>, <code>suppliers</code>, <code>products</code>, <code>stock_movements</code>, <code>sales</code>, <code>sale_items</code>, <code>orders</code>, dan <code>order_items</code>.</p>
 <div class="figure">
@@ -790,7 +833,7 @@
   <li>Constraint <code>CHECK</code> menjaga harga, stok, jumlah, subtotal, total, ongkos kirim, serta status pembayaran tetap valid.</li>
 </ul>
 
-<h2>4.3 Struktur Project</h2>
+<h2 id="4-3-struktur-project">4.3 Struktur Project</h2>
 <pre>sistem-manajemen-stok/
 ├── backend/
 │   ├── api/
@@ -905,7 +948,7 @@
   <tr><td>Pengguna</td><td>GET</td><td><code>/api/users</code></td><td>Admin (filter role, search, pagination)</td></tr>
 </table>
 
-<h2>4.4 Pengujian</h2>
+<h2 id="4-4-pengujian">4.4 Pengujian</h2>
 <h3>4.4.1 Metode Blackbox</h3>
 <p>Pengujian menggunakan metode <i>blackbox</i> dengan fokus pada kesesuaian input, proses, dan output tanpa memeriksa struktur internal kode. Pengujian dilakukan melalui API, widget test Flutter, analisis statis, serta pemeriksaan manual antarmuka.</p>
 
@@ -950,7 +993,7 @@
   <b>Catatan pengujian:</b> supplier belum terhubung ke produk, layar manajemen pengguna belum tersedia di Flutter, pembayaran masih manual, dan notifikasi masih berupa daftar di aplikasi. Hal tersebut sudah dicatat sebagai batasan dan saran pengembangan, bukan cacat yang menghambat fungsi utama.
 </div>
 
-<h2>4.5 Deployment</h2>
+<h2 id="4-5-deployment">4.5 Deployment</h2>
 <h3>4.5.1 Arsitektur Deployment</h3>
 <div class="figure">
   <img class="diagram" style="width:10.5cm" src="assets/architecture.png" alt="Arsitektur deployment INVENTRA">
@@ -1002,7 +1045,7 @@
 <p><b>Vercel (alternatif):</b> build web secara lokal dengan <code>flutter build web --release --dart-define=API_BASE_URL=...</code>, lalu deploy folder <code>build/web</code> sebagai static site. Pastikan URL API menggunakan HTTPS dan endpoint CORS dapat diakses.</p>
 
 <h3>4.5.6 Cloudinary</h3>
-<p>Pada lingkungan produksi, gunakan Cloudinary agar gambar produk dan bukti pembayaran tidak hilang ketika instance backend restart. Isi <code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, dan <code>CLOUDINARY_API_SECRET</code>. Jika variabel kosong, backend menyimpan gambar di folder <code>uploads</code> lokal. Bukti bayar pesanan disimpan pada folder <code>stok-toko/orders</code> di Cloudinary.</p>
+<p>Pada lingkungan produksi, aktifkan Cloudinary agar gambar produk dan bukti pembayaran tidak hilang ketika instance backend restart. Isi <code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, dan <code>CLOUDINARY_API_SECRET</code>. Jika variabel kosong, backend menyimpan gambar di folder <code>uploads</code> lokal. Bukti bayar pesanan disimpan pada folder <code>stok-toko/orders</code> di Cloudinary. <b>Status saat ini:</b> Cloudinary belum diaktifkan di Vercel, sehingga gambar masih tersimpan di <code>uploads</code> lokal dan berisiko hilang saat instance restart.</p>
 
 <h3>4.5.7 Environment Variable</h3>
 <p class="table-title">Tabel 4.8 Environment Variable Produksi</p>
@@ -1049,11 +1092,11 @@
   <tr><td>Health check</td><td>https://inventra-stok-api.vercel.app/api/health</td><td>Database connected</td></tr>
   <tr><td>Repository GitHub</td><td>https://github.com/SHIKAMAZU/UMKM-INVENTRA</td><td>Aktif</td></tr>
   <tr><td>Database</td><td>Aiven PostgreSQL (private)</td><td>Aktif; kredensial tidak dipublikasikan</td></tr>
-  <tr><td>Penyimpanan gambar</td><td>Cloudinary (private)</td><td>Kredensial tidak dipublikasikan</td></tr>
+  <tr><td>Penyimpanan gambar</td><td>Cloudinary (private)</td><td>Belum aktif; gambar masih disimpan di <code>uploads</code> lokal</td></tr>
 </table>
-<p class="muted">Catatan status: frontend, backend, dan database sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil.</p>
+<p class="muted">Catatan status: frontend, backend, dan database sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil. Cloudinary belum diaktifkan sehingga bukti bayar dan gambar produk masih memakai folder lokal sementara.</p>
 
-<h2>4.6 Keamanan dan Pemeliharaan</h2>
+<h2 id="4-6-keamanan-dan-pemeliharaan">4.6 Keamanan dan Pemeliharaan</h2>
 <ul>
   <li>Password disimpan sebagai hash bcrypt; password asli tidak pernah dikembalikan API.</li>
   <li>JWT memakai <code>JWT_EXPIRES_IN</code>; produksi saat ini memakai <code>never</code> sehingga token tidak kedaluwarsa. Risikonya, token yang bocor tetap berlaku sampai <code>JWT_SECRET</code> dirotasi. Untuk pengembangan lanjutan, gunakan masa berlaku terbatas, secure storage, dan refresh token.</li>
@@ -1066,9 +1109,9 @@
   <li>Perbarui dependency secara berkala dan pantau log error backend.</li>
 </ul>
 
-<h1>BAB V PENUTUP</h1>
+<h1 id="bab-v-penutup">BAB V PENUTUP</h1>
 
-<h2>5.1 Kesimpulan</h2>
+<h2 id="5-1-kesimpulan">5.1 Kesimpulan</h2>
 <ol>
   <li>INVENTRA adalah sistem manajemen stok barang toko berbasis web dan Android yang mencakup autentikasi tiga peran, master data, stok, penjualan kasir, pesanan online customer, pembayaran manual, notifikasi, dan laporan.</li>
   <li>Kebutuhan fungsional dan non-fungsional telah dianalisis dan dipetakan ke fitur, API, basis data, serta rancangan antarmuka.</li>
@@ -1078,7 +1121,7 @@
   <li>Dokumen ini dapat menjadi acuan pengembangan, pengujian, dan penilaian proyek.</li>
 </ol>
 
-<h2>5.1.1 Saran Pengembangan</h2>
+<h2 id="5-1-1-saran-pengembangan">5.1.1 Saran Pengembangan</h2>
 <ul>
   <li>Menghubungkan supplier dengan produk dan menambahkan purchase order.</li>
   <li>Menambahkan layar manajemen pengguna (tambah, ubah, nonaktifkan) untuk admin.</li>
@@ -1094,12 +1137,12 @@
   <li>Melakukan audit aksesibilitas dan pengujian pada perangkat Android nyata.</li>
 </ul>
 
-<h2>5.1.2 Penutup</h2>
+<h2 id="5-1-2-penutup">5.1.2 Penutup</h2>
 <p>Dokumen SRS ini disusun sebagai gambaran menyeluruh sistem INVENTRA. Dengan adanya dokumen ini, diharapkan pengembangan, pengujian, dan deployment dapat dilakukan secara terarah. Penyusun menyadari masih terdapat keterbatasan, sehingga masukan dari guru dan penguji sangat diharapkan untuk penyempurnaan sistem.</p>
 
-<h1>5.2 Lampiran</h1>
+<h1 id="5-2-lampiran">5.2 Lampiran</h1>
 
-<h2>Lampiran A. Akun Pengujian</h2>
+<h2 id="lampiran-a-akun-pengujian">Lampiran A. Akun Pengujian</h2>
 <table>
   <tr><th style="width:18%;">Role</th><th style="width:28%;">Email</th><th style="width:18%;">Password</th><th>Keterangan</th></tr>
   <tr><td>Admin</td><td><code>admin@toko.test</code></td><td><code>admin123</code></td><td>Akses seluruh fitur, termasuk verifikasi pembayaran dan pengelolaan pesanan.</td></tr>
@@ -1108,7 +1151,7 @@
 </table>
 <p class="muted">Akun admin dan staff dibuat oleh <code>backend/database/seed.sql</code>. Akun customer dibuat melalui layar registrasi dengan role Pembeli.</p>
 
-<h2>Lampiran B. Perintah Menjalankan Aplikasi</h2>
+<h2 id="lampiran-b-perintah-menjalankan-aplikasi">Lampiran B. Perintah Menjalankan Aplikasi</h2>
 <pre># Backend
 cd backend
 npm install
@@ -1131,7 +1174,7 @@ cd ..\flutter
 flutter analyze
 flutter test</pre>
 
-<h2>Lampiran C. Screenshot Aplikasi</h2>
+<h2 id="lampiran-c-screenshot-aplikasi">Lampiran C. Screenshot Aplikasi</h2>
 <p>Dokumentasi tampilan berikut diambil dari aplikasi INVENTRA terbaru. Sebagian data pada screenshot merupakan data uji.</p>
 <div class="figure">
   <img class="shot" style="width:5.5cm" src="assets/login.jpg" alt="Halaman login INVENTRA">
@@ -1150,7 +1193,7 @@ flutter test</pre>
   <p class="caption">Gambar L.4 Pengelolaan pesanan online oleh admin</p>
 </div>
 
-<h2>Lampiran D. Tautan Repository dan Deployment</h2>
+<h2 id="lampiran-d-tautan-repository-dan-deployment">Lampiran D. Tautan Repository dan Deployment</h2>
 <table>
   <tr><th style="width:24%;">Layanan</th><th>URL</th></tr>
   <tr><td>Repository GitHub</td><td>https://github.com/SHIKAMAZU/UMKM-INVENTRA</td></tr>
@@ -1161,7 +1204,7 @@ flutter test</pre>
   <tr><td>Panduan deployment</td><td><code>docs/DEPLOYMENT.md</code></td></tr>
 </table>
 
-<h2>Lampiran E. Daftar Pustaka</h2>
+<h2 id="lampiran-e-daftar-pustaka">Lampiran E. Daftar Pustaka</h2>
 <ol>
   <li>Flutter Team. <i>Flutter Documentation</i>. https://docs.flutter.dev</li>
   <li>Express. <i>Express.js Documentation</i>. https://expressjs.com</li>
