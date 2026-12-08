@@ -416,7 +416,7 @@
 <table>
   <tr><th style="width:7%;">ID</th><th style="width:14%;">Modul</th><th style="width:20%;">Fitur</th><th style="width:13%;">Aktor</th><th style="width:8%;">Prioritas</th><th>Deskripsi</th></tr>
   <tr><td>F-01</td><td>Autentikasi</td><td>Registrasi akun</td><td>Publik</td><td>Must</td><td>Membuat akun baru dengan nama 3&ndash;100 karakter, email valid dan unik, serta password 6&ndash;72 karakter. Aplikasi menyediakan pilihan role <code>customer</code> (Pembeli, default) atau <code>staff</code> (Pegawai). Verifikasi email belum tersedia.</td></tr>
-  <tr><td>F-02</td><td>Autentikasi</td><td>Login dan logout</td><td>Admin, Staff, Customer</td><td>Must</td><td>Login menggunakan email dan password. Token JWT memakai masa berlaku dari <code>JWT_EXPIRES_IN</code> (default <code>1d</code>). Setelah login, aplikasi mengarahkan customer ke katalog dan admin/staff ke dashboard. Logout menghapus sesi lokal.</td></tr>
+  <tr><td>F-02</td><td>Autentikasi</td><td>Login dan logout</td><td>Admin, Staff, Customer</td><td>Must</td><td>Login menggunakan email dan password. Token JWT memakai nilai <code>JWT_EXPIRES_IN</code>; konfigurasi produksi saat ini <code>never</code> (tanpa kedaluwarsa), sedangkan nilai default kode adalah <code>1d</code>. Setelah login, aplikasi mengarahkan customer ke katalog dan admin/staff ke dashboard. Logout menghapus sesi lokal.</td></tr>
   <tr><td>F-03</td><td>Dashboard</td><td>Ringkasan operasional</td><td>Admin, Staff</td><td>Must</td><td>Menampilkan total produk, jumlah stok menipis, transaksi hari ini, jumlah pesanan pending, daftar produk stok menipis, dan menu cepat menuju modul operasional.</td></tr>
   <tr><td>F-04</td><td>Kategori</td><td>CRUD kategori</td><td>Admin; Staff melihat</td><td>Must</td><td>Admin dapat menambah, mengubah, dan menghapus kategori. Nama kategori unik. Kategori dapat memiliki <code>image_url</code> opsional. Staff hanya dapat melihat.</td></tr>
   <tr><td>F-05</td><td>Supplier</td><td>CRUD supplier</td><td>Admin; Staff melihat</td><td>Must</td><td>Admin mengelola data supplier (nama, telepon, email, alamat, dan <code>image_url</code> opsional). Nama supplier unik. Staff hanya dapat melihat.</td></tr>
@@ -622,7 +622,7 @@
   <tr><td>NF-01</td><td>Performance</td><td>Permintaan API untuk data normal harus selesai dalam waktu kurang dari 1 detik pada lingkungan lokal. Daftar data wajib menggunakan pagination dengan batas maksimal 100 baris.</td></tr>
   <tr><td>NF-02</td><td>Usability</td><td>Antarmuka menggunakan Bahasa Indonesia, warna kontras, tombol minimal 44 px, serta pesan sukses/kesalahan yang jelas.</td></tr>
   <tr><td>NF-03</td><td>Reliability</td><td>Transaksi stok, penjualan kasir, pembuatan pesanan, pembayaran, dan pembatalan harus atomik. Jika satu langkah gagal, seluruh perubahan dibatalkan. Health check tersedia di <code>/api/health</code>.</td></tr>
-  <tr><td>NF-04</td><td>Security</td><td>Password di-hash bcrypt, JWT memakai masa berlaku dari <code>JWT_EXPIRES_IN</code> (default <code>1d</code>), endpoint privat memakai Bearer token, role admin/staff/customer diperiksa, input divalidasi, dan file upload difilter.</td></tr>
+  <tr><td>NF-04</td><td>Security</td><td>Password di-hash bcrypt, JWT memakai <code>JWT_EXPIRES_IN</code> (produksi saat ini <code>never</code>, default kode <code>1d</code>), endpoint privat memakai Bearer token, role admin/staff/customer diperiksa, input divalidasi, dan file upload difilter.</td></tr>
   <tr><td>NF-05</td><td>Compatibility</td><td>Aplikasi web berjalan pada Chrome, Edge, Firefox, dan Safari modern. Aplikasi Android menggunakan Flutter. iOS/macOS belum menjadi target pengujian. Bukti bayar dan gambar produk dibuka melalui URL HTTPS.</td></tr>
   <tr><td>NF-06</td><td>Maintainability</td><td>Kode backend dipisahkan menjadi routes, controllers, validators, middlewares, dan utils. Konfigurasi rahasia disimpan di environment variable.</td></tr>
   <tr><td>NF-07</td><td>Scalability</td><td>Connection pool maksimal 10 koneksi, indeks pada kolom pencarian dan foreign key, serta pagination untuk menekan beban data besar.</td></tr>
@@ -1019,7 +1019,7 @@
   <tr><td><code>DB_ADMIN_DB</code></td><td>defaultdb</td><td>Database untuk koneksi admin saat <code>db:init</code>.</td></tr>
   <tr><td><code>DB_RESET</code></td><td>false</td><td>Jangan diaktifkan pada database produksi.</td></tr>
   <tr><td><code>JWT_SECRET</code></td><td>string acak panjang</td><td>Secret token; wajib diganti.</td></tr>
-  <tr><td><code>JWT_EXPIRES_IN</code></td><td>1d</td><td>Masa berlaku token; gunakan <code>never</code> hanya untuk pengujian.</td></tr>
+  <tr><td><code>JWT_EXPIRES_IN</code></td><td>never</td><td>Tanpa masa kedaluwarsa sesuai konfigurasi produksi saat ini; nilai default kode adalah <code>1d</code>.</td></tr>
   <tr><td><code>UPLOAD_DIR</code></td><td>uploads</td><td>Folder upload lokal.</td></tr>
   <tr><td><code>CLOUDINARY_*</code></td><td>-</td><td>Kredensial Cloudinary.</td></tr>
   <tr><td><code>BANK_NAME</code></td><td>BCA</td><td>Nama bank tujuan transfer.</td></tr>
@@ -1056,7 +1056,7 @@
 <h2>4.6 Keamanan dan Pemeliharaan</h2>
 <ul>
   <li>Password disimpan sebagai hash bcrypt; password asli tidak pernah dikembalikan API.</li>
-  <li>JWT memakai masa berlaku dari <code>JWT_EXPIRES_IN</code> (default <code>1d</code>) dan disimpan di sesi lokal. Untuk pengembangan lanjutan, gunakan secure storage dan refresh token.</li>
+  <li>JWT memakai <code>JWT_EXPIRES_IN</code>; produksi saat ini memakai <code>never</code> sehingga token tidak kedaluwarsa. Risikonya, token yang bocor tetap berlaku sampai <code>JWT_SECRET</code> dirotasi. Untuk pengembangan lanjutan, gunakan masa berlaku terbatas, secure storage, dan refresh token.</li>
   <li>Endpoint privat memerlukan Bearer token; endpoint admin, staff, dan customer diperiksa dengan middleware role. Customer hanya dapat mengakses pesanan miliknya.</li>
   <li>Validasi input menggunakan Zod, termasuk tipe, panjang, format email, nomor telepon, metode pembayaran, dan batas upload.</li>
   <li>Bukti pembayaran hanya dapat diunggah oleh pemilik pesanan; verifikasi dan perubahan status hanya dapat dilakukan admin.</li>

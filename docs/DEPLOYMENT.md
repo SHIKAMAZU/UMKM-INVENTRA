@@ -64,7 +64,7 @@ npm run db:init
    - `DB_SSL` = `true`
    - `DB_ADMIN_DB` = `defaultdb`
    - `JWT_SECRET` = string acak panjang
-   - `JWT_EXPIRES_IN` = `1d`
+   - `JWT_EXPIRES_IN` = `never` (tanpa kedaluwarsa; default kode `1d`)
    - `UPLOAD_DIR` = `uploads`
    - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (disarankan)
    - `BANK_NAME`, `BANK_ACCOUNT_NUMBER`, `BANK_ACCOUNT_NAME`
@@ -144,7 +144,7 @@ Tambahkan rewrite semua rute ke `index.html` agar refresh halaman tidak 404. Jik
 | `DB_SSL` | `true` | Wajib untuk Aiven |
 | `DB_ADMIN_DB` | `defaultdb` | Database untuk membuat database baru saat init |
 | `JWT_SECRET` | string acak 32+ karakter | Jangan dibagikan |
-| `JWT_EXPIRES_IN` | `1d` | Masa berlaku token |
+| `JWT_EXPIRES_IN` | `never` | Tanpa masa kedaluwarsa; default kode `1d` |
 | `UPLOAD_DIR` | `uploads` | Penyimpanan lokal sementara |
 | `CLOUDINARY_*` | kredensial Cloudinary | Agar gambar produk dan bukti bayar tidak hilang saat restart |
 | `BANK_NAME` | `BCA` | Nama bank tujuan transfer |
