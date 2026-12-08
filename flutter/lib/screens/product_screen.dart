@@ -25,6 +25,7 @@ class _ProductScreenState extends State<ProductScreen> {
   String? _error;
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _categories = [];
+  String? _selectedCategory;
 
   bool get _isAdmin => widget.session.user?.role == 'admin';
 
@@ -74,12 +75,25 @@ class _ProductScreenState extends State<ProductScreen> {
 
   List<Map<String, dynamic>> get _filtered {
     final keyword = _search.text.trim().toLowerCase();
-    if (keyword.isEmpty) return _products;
     return _products.where((product) {
       final name = '${product['name']}'.toLowerCase();
       final sku = '${product['sku']}'.toLowerCase();
-      return name.contains(keyword) || sku.contains(keyword);
+      final matchesKeyword =
+          keyword.isEmpty || name.contains(keyword) || sku.contains(keyword);
+      final matchesCategory =
+          _selectedCategory == null ||
+          '${product['category_name'] ?? ''}'.trim() == _selectedCategory;
+      return matchesKeyword && matchesCategory;
     }).toList();
+  }
+
+  List<String> get _categoryNames {
+    final names = <String>[];
+    for (final category in _categories) {
+      final name = '${category['name'] ?? ''}'.trim();
+      if (name.isNotEmpty && !names.contains(name)) names.add(name);
+    }
+    return names;
   }
 
   Future<bool> _form([
@@ -191,10 +205,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 TextField(
                   controller: name,
                   textCapitalization: TextCapitalization.words,
-                  decoration: _fieldDecoration(
-                    'Nama produk',
-                    Icons.sell_outlined,
-                  ),
+                  decoration: _fieldDecoration('Nama produk', null),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -482,7 +493,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
   InputDecoration _fieldDecoration(
     String label,
-    IconData icon, {
+    IconData? icon, {
     String? hint,
     String? helper,
   }) {
@@ -490,7 +501,7 @@ class _ProductScreenState extends State<ProductScreen> {
       labelText: label,
       hintText: hint,
       helperText: helper,
-      prefixIcon: Icon(icon),
+      prefixIcon: icon == null ? null : Icon(icon),
       filled: true,
       fillColor: _bg,
       border: OutlineInputBorder(
@@ -514,26 +525,6 @@ class _ProductScreenState extends State<ProductScreen> {
     final url = '${product['image_url'] ?? ''}'.trim();
     if (url.isEmpty) return null;
     return url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url';
-  }
-
-  Widget _thumbnail(Map<String, dynamic> product) {
-    final url = _imageUrl(product);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 48,
-        height: 48,
-        color: _bg,
-        child: url == null
-            ? const Icon(Icons.inventory_2, color: _green)
-            : Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Icon(Icons.broken_image_outlined, color: _green),
-              ),
-      ),
-    );
   }
 
   Future<bool> _delete(Map<String, dynamic> product) async {
@@ -591,68 +582,220 @@ class _ProductScreenState extends State<ProductScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
-      appBar: AppBar(
-        title: const Text('Produk'),
-        backgroundColor: _bg,
-        foregroundColor: _dark,
-        elevation: 0,
-        actions: [
+      body: CustomPaint(
+        painter: const _ProductBackgroundPainter(),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _header(),
+              _searchBar(),
+              if (_error == null) _categoryChips(),
+              Expanded(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _error != null
+                    ? _errorView()
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: _filtered.isEmpty ? _emptyView() : _productGrid(),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+      child: Row(
+        children: [
+          const Icon(Icons.shopping_bag_rounded, color: _green, size: 32),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Produk',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111827),
+              ),
+            ),
+          ),
           if (_isAdmin)
-            IconButton(
-              onPressed: () => _form(),
-              icon: const Icon(Icons.add),
-              tooltip: 'Tambah Produk',
+            Tooltip(
+              message: 'Tambah Produk',
+              child: Material(
+                color: _green,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => _form(),
+                  child: const Padding(
+                    padding: EdgeInsets.all(10),
+                    child: Icon(Icons.add, color: Colors.white, size: 26),
+                  ),
+                ),
+              ),
             ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? _errorView()
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  child: TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: 'Cari nama atau SKU',
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
+    );
+  }
+
+  Widget _searchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: _dark.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: TextField(
+          controller: _search,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            hintText: 'Cari nama atau SKU...',
+            hintStyle: TextStyle(color: Color(0xFF9CA3AF)),
+            prefixIcon: Icon(Icons.search, color: Color(0xFF6B7280)),
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            contentPadding: EdgeInsets.symmetric(vertical: 16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryChips() {
+    final names = _categoryNames;
+    final chips = <Widget>[];
+    for (var i = 0; i <= names.length; i++) {
+      final label = i == 0 ? 'Semua' : names[i - 1];
+      final selected = i == 0
+          ? _selectedCategory == null
+          : _selectedCategory == label;
+      chips.add(
+        GestureDetector(
+          onTap: () => setState(() {
+            _selectedCategory = i == 0 ? null : label;
+          }),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            decoration: BoxDecoration(
+              color: selected ? _green : Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                if (!selected)
+                  BoxShadow(
+                    color: _dark.withValues(alpha: 0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
                   ),
+              ],
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? Colors.white : const Color(0xFF4B5563),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 42,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < chips.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      chips[i],
+                    ],
+                  ],
                 ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _productGrid() {
+    const padding = 20.0;
+    const spacing = 14.0;
+    final rows = <Widget>[];
+    for (var i = 0; i < _filtered.length; i += 2) {
+      final right = i + 1 < _filtered.length ? _filtered[i + 1] : null;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: spacing),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _item(_filtered[i])),
+                const SizedBox(width: spacing),
                 Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _load,
-                    child: _filtered.isEmpty
-                        ? ListView(
-                            padding: const EdgeInsets.all(20),
-                            children: const [
-                              SizedBox(height: 100),
-                              Icon(Icons.inventory_2_outlined, size: 48),
-                              SizedBox(height: 12),
-                              Text(
-                                'Produk tidak ditemukan',
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          )
-                        : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                            itemCount: _filtered.length,
-                            itemBuilder: (_, index) => _item(_filtered[index]),
-                          ),
-                  ),
+                  child: right == null ? const SizedBox.shrink() : _item(right),
                 ),
               ],
             ),
+          ),
+        ),
+      );
+    }
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(padding, 10, padding, 10),
+      child: Column(children: rows),
+    );
+  }
+
+  Widget _emptyView() {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(20),
+      children: const [
+        SizedBox(height: 80),
+        Icon(Icons.inventory_2_outlined, size: 48, color: Color(0xFF9CA3AF)),
+        SizedBox(height: 12),
+        Text(
+          'Produk tidak ditemukan',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0xFF6B7280)),
+        ),
+      ],
     );
   }
 
@@ -660,91 +803,183 @@ class _ProductScreenState extends State<ProductScreen> {
     final stock = (product['stock'] as num).toInt();
     final minStock = (product['min_stock'] as num).toInt();
     final price = (product['price'] as num).toInt();
-    final low = stock <= minStock;
+    final url = _imageUrl(product);
 
-    return GestureDetector(
-      onTap: () => _openDetail(product),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: _dark.withValues(alpha: 0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _openDetail(product),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(9, 9, 9, 0),
+                child: Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: AspectRatio(
+                        aspectRatio: 1.15,
+                        child: Container(
+                          color: _bg,
+                          child: url == null
+                              ? const Center(
+                                  child: Icon(
+                                    Icons.inventory_2_outlined,
+                                    size: 40,
+                                    color: _green,
+                                  ),
+                                )
+                              : Image.network(
+                                  url,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => const Center(
+                                    child: Icon(
+                                      Icons.broken_image_outlined,
+                                      size: 36,
+                                      color: _green,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDDF4E8),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.inventory_2_outlined,
+                              size: 12,
+                              color: _green,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Stok $stock',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: _green,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 6, 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${product['name']}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        height: 1.15,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${product['sku']} • ${product['category_name'] ?? '-'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Rp $price',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: _green,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.schedule,
+                          size: 13,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            'Min. $minStock',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                        ),
+                        if (_isAdmin) _productMenu(product),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _productMenu(Map<String, dynamic> product) {
+    return PopupMenuButton<String>(
+      tooltip: 'Menu produk',
+      padding: EdgeInsets.zero,
+      onSelected: (value) =>
+          value == 'edit' ? _form(product) : _delete(product),
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'edit', child: Text('Edit')),
+        PopupMenuItem(value: 'delete', child: Text('Hapus')),
+      ],
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            _thumbnail(product),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${product['name']}',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    '${product['sku']} • ${product['category_name']}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF6B7280),
-                    ),
-                  ),
-                  Text(
-                    'Rp $price',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: _dark,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: low
-                        ? const Color(0xFFFEE2E2)
-                        : const Color(0xFFDDF4E8),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'Stok $stock',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: low ? const Color(0xFFB91C1C) : _green,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'min $minStock',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF9CA3AF),
-                  ),
-                ),
-              ],
-            ),
-            if (_isAdmin)
-              PopupMenuButton<String>(
-                onSelected: (value) =>
-                    value == 'edit' ? _form(product) : _delete(product),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(value: 'delete', child: Text('Hapus')),
-                ],
-              ),
-          ],
-        ),
+        width: 22,
+        height: 22,
+        decoration: const BoxDecoration(color: _bg, shape: BoxShape.circle),
+        child: const Icon(Icons.more_vert, size: 14, color: _green),
       ),
     );
   }
@@ -763,4 +998,276 @@ class _ProductScreenState extends State<ProductScreen> {
       ),
     );
   }
+}
+
+class _ProductBackgroundPainter extends CustomPainter {
+  const _ProductBackgroundPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final rect = Offset.zero & size;
+
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF7FDFA), Color(0xFFE9FAF2), Color(0xFFDCF4E9)],
+          stops: [0.0, 0.55, 1.0],
+        ).createShader(rect),
+    );
+
+    _glow(
+      canvas,
+      Offset(w * 0.08, 0),
+      h * 0.62,
+      _green.withValues(alpha: 0.13),
+    );
+    _glow(
+      canvas,
+      Offset(w, h * 0.12),
+      h * 0.48,
+      const Color(0xFF16A77C).withValues(alpha: 0.11),
+    );
+    _glow(
+      canvas,
+      Offset(w * -0.05, h * 0.92),
+      h * 0.60,
+      const Color(0xFF0E7A5F).withValues(alpha: 0.10),
+    );
+    _glow(
+      canvas,
+      Offset(w * 0.95, h * 0.88),
+      h * 0.55,
+      const Color(0xFF3CC78F).withValues(alpha: 0.12),
+    );
+
+    final blob = Path()
+      ..moveTo(w * 0.70, h * 0.40)
+      ..cubicTo(w * 0.86, h * 0.30, w * 1.04, h * 0.42, w * 0.99, h * 0.56)
+      ..cubicTo(w * 0.95, h * 0.70, w * 0.78, h * 0.74, w * 0.69, h * 0.64)
+      ..cubicTo(w * 0.61, h * 0.56, w * 0.62, h * 0.46, w * 0.70, h * 0.40)
+      ..close();
+    canvas.drawPath(
+      blob,
+      Paint()..color = const Color(0xFFBCEBD7).withValues(alpha: 0.26),
+    );
+
+    _ribbon(canvas, w, h, 0.30, 0.028);
+    _ribbon(canvas, w, h, 0.58, 0.020, flip: true);
+
+    final dotPaint = Paint()..color = _green.withValues(alpha: 0.035);
+    const spacing = 24.0;
+    for (double y = 12; y < h; y += spacing) {
+      for (double x = 12; x < w; x += spacing) {
+        canvas.drawCircle(Offset(x, y), 1.05, dotPaint);
+      }
+    }
+
+    final sparklePaint = Paint()..color = _green.withValues(alpha: 0.14);
+    _sparkle(canvas, Offset(w * 0.83, h * 0.20), 6, sparklePaint);
+    _sparkle(canvas, Offset(w * 0.93, h * 0.27), 4, sparklePaint);
+    _sparkle(canvas, Offset(w * 0.10, h * 0.30), 5, sparklePaint);
+    _sparkle(canvas, Offset(w * 0.18, h * 0.36), 3, sparklePaint);
+    _sparkle(canvas, Offset(w * 0.88, h * 0.66), 4, sparklePaint);
+
+    final arcPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = _green.withValues(alpha: 0.08);
+    canvas.drawCircle(Offset(w * 0.92, h * 0.10), 46, arcPaint);
+    canvas.drawCircle(Offset(w * 0.92, h * 0.10), 66, arcPaint);
+
+    final topBack = Path()
+      ..moveTo(0, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h * 0.27)
+      ..cubicTo(w * 0.85, h * 0.31, w * 0.70, h * 0.21, w * 0.58, h * 0.16)
+      ..cubicTo(w * 0.46, h * 0.11, w * 0.32, h * 0.15, w * 0.16, h * 0.10)
+      ..cubicTo(w * 0.09, h * 0.08, w * 0.03, h * 0.04, 0, h * 0.06)
+      ..close();
+    canvas.drawPath(
+      topBack,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFFC9EFDF).withValues(alpha: 0.70),
+            const Color(0xFFDCF6EB).withValues(alpha: 0.25),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, w, h * 0.27)),
+    );
+
+    final topMid = Path()
+      ..moveTo(w * 0.40, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h * 0.20)
+      ..cubicTo(w * 0.87, h * 0.23, w * 0.75, h * 0.13, w * 0.65, h * 0.09)
+      ..cubicTo(w * 0.56, h * 0.06, w * 0.48, h * 0.03, w * 0.40, 0)
+      ..close();
+    canvas.drawPath(
+      topMid,
+      Paint()..color = const Color(0xFFBFEBD9).withValues(alpha: 0.55),
+    );
+
+    final topAccent = Path()
+      ..moveTo(w * 0.72, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h * 0.15)
+      ..cubicTo(w * 0.91, h * 0.17, w * 0.85, h * 0.10, w * 0.80, h * 0.06)
+      ..cubicTo(w * 0.77, h * 0.03, w * 0.75, h * 0.01, w * 0.72, 0)
+      ..close();
+    canvas.drawPath(
+      topAccent,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            _green.withValues(alpha: 0.22),
+            _green.withValues(alpha: 0.02),
+          ],
+        ).createShader(Rect.fromLTWH(w * 0.72, 0, w * 0.28, h * 0.15)),
+    );
+
+    final bottomBack = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h - 210)
+      ..cubicTo(w * 0.17, h - 238, w * 0.39, h - 168, w * 0.63, h - 194)
+      ..cubicTo(w * 0.79, h - 212, w * 0.92, h - 200, w, h - 188)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(
+      bottomBack,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFFDDF5EA).withValues(alpha: 0.30),
+            const Color(0xFFBFEBD9).withValues(alpha: 0.55),
+          ],
+        ).createShader(Rect.fromLTWH(0, h - 210, w, 210)),
+    );
+
+    final bottomFront = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h - 122)
+      ..cubicTo(w * 0.22, h - 146, w * 0.46, h - 92, w * 0.70, h - 116)
+      ..cubicTo(w * 0.84, h - 128, w * 0.94, h - 120, w, h - 110)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(
+      bottomFront,
+      Paint()..color = const Color(0xFFCBEFDF).withValues(alpha: 0.60),
+    );
+
+    _waveStroke(canvas, w, h, -160, 0.07, 2.2);
+    _waveStroke(canvas, w, h, -108, 0.045, 1.6);
+
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = _green.withValues(alpha: 0.10);
+    canvas.drawCircle(Offset(w * 0.90, h * 0.34), 20, ring);
+    canvas.drawCircle(Offset(w * 0.84, h * 0.40), 9, ring);
+    canvas.drawCircle(Offset(w * 0.06, h * 0.48), 15, ring);
+
+    final bubble = Paint()..color = _green.withValues(alpha: 0.07);
+    canvas.drawCircle(Offset(w * 0.13, h * 0.18), 6, bubble);
+    canvas.drawCircle(Offset(w * 0.21, h * 0.24), 3, bubble);
+    canvas.drawCircle(Offset(w * 0.96, h * 0.58), 5, bubble);
+  }
+
+  void _glow(Canvas canvas, Offset center, double radius, Color color) {
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [color, color.withValues(alpha: 0)],
+        ).createShader(Rect.fromCircle(center: center, radius: radius)),
+    );
+  }
+
+  void _ribbon(
+    Canvas canvas,
+    double w,
+    double h,
+    double y,
+    double opacity, {
+    bool flip = false,
+  }) {
+    final sign = flip ? -1.0 : 1.0;
+    final path = Path()
+      ..moveTo(-w * 0.1, h * y)
+      ..cubicTo(
+        w * 0.28,
+        h * y - 40 * sign,
+        w * 0.62,
+        h * y + 46 * sign,
+        w * 1.1,
+        h * y - 18 * sign,
+      );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = h * 0.085
+        ..color = _green.withValues(alpha: opacity),
+    );
+  }
+
+  void _sparkle(Canvas canvas, Offset c, double s, Paint paint) {
+    final path = Path()
+      ..moveTo(c.dx, c.dy - s)
+      ..quadraticBezierTo(c.dx + s * 0.16, c.dy - s * 0.16, c.dx + s, c.dy)
+      ..quadraticBezierTo(c.dx + s * 0.16, c.dy + s * 0.16, c.dx, c.dy + s)
+      ..quadraticBezierTo(c.dx - s * 0.16, c.dy + s * 0.16, c.dx - s, c.dy)
+      ..quadraticBezierTo(c.dx - s * 0.16, c.dy - s * 0.16, c.dx, c.dy - s)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  void _waveStroke(
+    Canvas canvas,
+    double w,
+    double h,
+    double offset,
+    double opacity,
+    double width,
+  ) {
+    final path = Path()
+      ..moveTo(0, h + offset)
+      ..cubicTo(
+        w * 0.22,
+        h + offset - 22,
+        w * 0.44,
+        h + offset + 22,
+        w * 0.66,
+        h + offset,
+      )
+      ..cubicTo(
+        w * 0.82,
+        h + offset - 16,
+        w * 0.93,
+        h + offset - 8,
+        w,
+        h + offset + 4,
+      );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = _green.withValues(alpha: opacity),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ProductBackgroundPainter oldDelegate) => false;
 }

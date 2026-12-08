@@ -21,6 +21,8 @@ class ApiClient {
 
   final Session session;
 
+  static const _requestTimeout = Duration(seconds: 15);
+
   Future<Map<String, dynamic>> get(String path) {
     return _send('GET', path);
   }
@@ -52,25 +54,26 @@ class ApiClient {
     http.Response response;
     try {
       if (method == 'GET') {
-        response = await http.get(uri, headers: headers);
+        response = await http
+            .get(uri, headers: headers)
+            .timeout(_requestTimeout);
       } else if (method == 'DELETE') {
-        response = await http.delete(uri, headers: headers);
+        response = await http
+            .delete(uri, headers: headers)
+            .timeout(_requestTimeout);
       } else if (method == 'PUT') {
-        response = await http.put(
-          uri,
-          headers: headers,
-          body: jsonEncode(body ?? {}),
-        );
+        response = await http
+            .put(uri, headers: headers, body: jsonEncode(body ?? {}))
+            .timeout(_requestTimeout);
       } else {
-        response = await http.post(
-          uri,
-          headers: headers,
-          body: jsonEncode(body ?? {}),
-        );
+        response = await http
+            .post(uri, headers: headers, body: jsonEncode(body ?? {}))
+            .timeout(_requestTimeout);
       }
     } catch (_) {
       throw ApiException(
-        'Tidak dapat terhubung ke server. Pastikan backend sudah berjalan.',
+        'Tidak dapat terhubung ke ${ApiConfig.baseUrl}. '
+        'Pastikan backend berjalan dan URL API benar.',
       );
     }
 

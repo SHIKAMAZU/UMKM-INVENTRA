@@ -249,6 +249,11 @@ export const listOrders = asyncHandler(async (req, res) => {
               WHERE oi2.order_id = o.id
               ORDER BY oi2.id
               LIMIT 1) AS image_url,
+            (SELECT oi2.product_name
+               FROM order_items oi2
+              WHERE oi2.order_id = o.id
+              ORDER BY oi2.id
+              LIMIT 1) AS product_name,
             COUNT(oi.id)::int AS item_count,
             COALESCE(SUM(oi.quantity), 0)::int AS total_quantity
      FROM orders o

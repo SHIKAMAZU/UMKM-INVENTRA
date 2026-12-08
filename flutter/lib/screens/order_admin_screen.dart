@@ -21,6 +21,12 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _orders = [];
+  String _filter = 'semua';
+
+  List<Map<String, dynamic>> get _visibleOrders {
+    if (_filter == 'semua') return _orders;
+    return _orders.where((order) => '${order['status']}' == _filter).toList();
+  }
 
   @override
   void initState() {
@@ -142,10 +148,7 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
     );
   }
 
-  Future<void> _verifyPayment(
-    BuildContext sheetContext,
-    int orderId,
-  ) async {
+  Future<void> _verifyPayment(BuildContext sheetContext, int orderId) async {
     try {
       await ApiClient(
         widget.session,
@@ -161,8 +164,7 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
 
   Widget _detailInfo(Map<String, dynamic> detail) {
     final method = _paymentMethodLabel(detail['payment_method'] as String?);
-    final payStatus =
-        _paymentStatusLabel(detail['payment_status'] as String?);
+    final payStatus = _paymentStatusLabel(detail['payment_status'] as String?);
     final shipping = (detail['shipping_cost'] as num?) ?? 0;
     final address = '${detail['shipping_address'] ?? '-'}';
     final phone = '${detail['phone'] ?? '-'}';
@@ -211,10 +213,7 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF374151),
-            ),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF374151)),
           ),
         ),
       ],
@@ -430,40 +429,233 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
-      appBar: AppBar(
-        title: const Text(
-          'Pesanan Online',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
-        backgroundColor: _bg,
-        foregroundColor: _dark,
-        elevation: 0,
+      backgroundColor: const Color(0xFFF3FAF5),
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(painter: _OrdersBgPainter()),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 0, 0),
+                  child: _header(),
+                ),
+                const SizedBox(height: 10),
+                _filterChips(),
+                const SizedBox(height: 14),
+                Expanded(child: _body()),
+              ],
+            ),
+          ),
+        ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? _errorView()
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: _orders.isEmpty
-                  ? ListView(
-                      padding: const EdgeInsets.all(20),
-                      children: const [
-                        SizedBox(height: 100),
-                        Icon(Icons.receipt_long_outlined, size: 48),
-                        SizedBox(height: 12),
-                        Text(
-                          'Belum ada pesanan masuk',
-                          textAlign: TextAlign.center,
+    );
+  }
+
+  Widget _header() {
+    return SizedBox(
+      height: 88,
+      child: Stack(
+        children: [
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: 140,
+            child: CustomPaint(painter: _LeavesPainter()),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            right: 122,
+            child: Row(
+              children: [
+                _backButton(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: const Text(
+                          'Pesanan Online',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: _dark,
+                            height: 1.1,
+                          ),
                         ),
-                      ],
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                      itemCount: _orders.length,
-                      itemBuilder: (_, index) => _orderCard(_orders[index]),
-                    ),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: const Text(
+                          'Kelola pesanan dari pelanggan',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF5B6B7C),
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _backButton() {
+    return InkWell(
+      onTap: () => Navigator.maybePop(context),
+      borderRadius: BorderRadius.circular(22),
+      child: const SizedBox(
+        width: 40,
+        height: 40,
+        child: Icon(Icons.arrow_back_rounded, color: _dark, size: 26),
+      ),
+    );
+  }
+
+  Widget _filterChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Row(
+        children: [
+          _filterChip(
+            'Semua',
+            'semua',
+            Icons.grid_view_rounded,
+            _green,
+            const Color(0xFFDFF3E6),
+          ),
+          const SizedBox(width: 8),
+          _filterChip(
+            'Selesai',
+            'selesai',
+            Icons.check_circle_rounded,
+            _green,
+            const Color(0xFFDFF3E6),
+          ),
+          const SizedBox(width: 8),
+          _filterChip(
+            'Dibatalkan',
+            'dibatalkan',
+            Icons.cancel_rounded,
+            const Color(0xFFD14343),
+            const Color(0xFFFDE2E2),
+          ),
+          const SizedBox(width: 8),
+          _filterChip(
+            'Diproses',
+            'diproses',
+            Icons.schedule_rounded,
+            const Color(0xFF2F76D2),
+            const Color(0xFFE3EDFB),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filterChip(
+    String label,
+    String value,
+    IconData icon,
+    Color accent,
+    Color tint,
+  ) {
+    final active = _filter == value;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      decoration: BoxDecoration(
+        color: active ? const Color(0xFF0B7A4B) : Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: active
+            ? const []
+            : [
+                BoxShadow(
+                  color: _dark.withValues(alpha: 0.05),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: () => setState(() => _filter = value),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: active ? Colors.white : accent),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: active ? Colors.white : accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return _errorView();
+    }
+    final orders = _visibleOrders;
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: orders.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              children: const [
+                SizedBox(height: 100),
+                Icon(
+                  Icons.receipt_long_outlined,
+                  size: 48,
+                  color: Color(0xFF9AA3AF),
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'Belum ada pesanan masuk',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFF6B7280)),
+                ),
+              ],
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+              itemCount: orders.length,
+              itemBuilder: (_, index) => _orderCard(orders[index]),
             ),
     );
   }
@@ -481,23 +673,38 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: _dark.withValues(alpha: 0.05),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
               child: Container(
-                width: 48,
-                height: 48,
+                width: 74,
+                height: 74,
                 color: _bg,
                 child: url == null
-                    ? const Icon(Icons.receipt_long, color: _green)
+                    ? const Icon(
+                        Icons.inventory_2_outlined,
+                        color: _green,
+                        size: 30,
+                      )
                     : Image.network(
                         url,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            const Icon(Icons.receipt_long, color: _green),
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.inventory_2_outlined,
+                          color: _green,
+                          size: 30,
+                        ),
                       ),
               ),
             ),
@@ -506,72 +713,119 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Pesanan #${order['id']}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Pesanan #${order['id']}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            color: Color(0xFF1F2937),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      _statusPill(status),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: Color(0xFF9AA3AF),
+                      ),
+                    ],
                   ),
-                  Text(
+                  const SizedBox(height: 8),
+                  _metaLine(
+                    Icons.person_rounded,
                     '${order['user_name'] ?? '-'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF6B7280),
-                    ),
                   ),
-                  Text(
+                  const SizedBox(height: 4),
+                  _metaLine(
+                    Icons.inventory_2_rounded,
                     '$count jenis • $qty barang • ${_rupiah((order['total'] as num?) ?? 0)}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF9CA3AF),
-                    ),
                   ),
-                  Text(
+                  const SizedBox(height: 4),
+                  _metaLine(
+                    Icons.location_on_rounded,
                     '${_paymentStatusLabel(order['payment_status'] as String?)}'
                     ' • ${_paymentMethodLabel(order['payment_method'] as String?)}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF9CA3AF),
-                    ),
                   ),
                 ],
               ),
             ),
-            _statusPill(status),
           ],
         ),
       ),
     );
   }
 
+  Widget _metaLine(IconData icon, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 15, color: const Color(0xFF5B6B7C)),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12.5, color: Color(0xFF5B6B7C)),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _statusPill(String status) {
     final Color bg;
     final Color fg;
+    final IconData icon;
     switch (status) {
       case 'pending':
         bg = const Color(0xFFFEF3C7);
         fg = const Color(0xFFB45309);
+        icon = Icons.hourglass_top_rounded;
         break;
       case 'diproses':
         bg = const Color(0xFFE0F0FE);
         fg = const Color(0xFF1D6FD6);
+        icon = Icons.schedule_rounded;
         break;
       case 'selesai':
         bg = const Color(0xFFDDF4E8);
         fg = _green;
+        icon = Icons.check_circle_rounded;
         break;
       default:
-        bg = const Color(0xFFFEE2E2);
-        fg = const Color(0xFFB91C1C);
+        bg = const Color(0xFFFDE2E2);
+        fg = const Color(0xFFD14343);
+        icon = Icons.cancel_rounded;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        _statusLabel(status),
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            _statusLabel(status),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -590,4 +844,177 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
       ),
     );
   }
+}
+
+class _OrdersBgPainter extends CustomPainter {
+  const _OrdersBgPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final rect = Offset.zero & size;
+
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFEAF7EE), Color(0xFFF4FAF6), Color(0xFFF8FCF9)],
+          stops: [0.0, 0.5, 1.0],
+        ).createShader(rect),
+    );
+
+    final topLeft = Path()
+      ..moveTo(-1, -1)
+      ..lineTo(w * 0.62, -1)
+      ..cubicTo(w * 0.55, h * 0.06, w * 0.44, h * 0.04, w * 0.35, h * 0.10)
+      ..cubicTo(w * 0.25, h * 0.17, w * 0.12, h * 0.16, -1, h * 0.23)
+      ..close();
+    canvas.drawPath(topLeft, Paint()..color = const Color(0xFFDCF2E3));
+
+    final topLeftAccent = Path()
+      ..moveTo(-1, -1)
+      ..lineTo(w * 0.32, -1)
+      ..cubicTo(w * 0.26, h * 0.05, w * 0.14, h * 0.06, w * 0.05, h * 0.12)
+      ..cubicTo(-0.02, h * 0.15, -1, h * 0.14, -1, h * 0.14)
+      ..close();
+    canvas.drawPath(topLeftAccent, Paint()..color = const Color(0xFFCDEAD8));
+
+    final topRight = Path()
+      ..moveTo(w * 0.58, -1)
+      ..lineTo(w + 1, -1)
+      ..lineTo(w + 1, h * 0.25)
+      ..cubicTo(w * 0.94, h * 0.24, w * 0.88, h * 0.18, w * 0.80, h * 0.15)
+      ..cubicTo(w * 0.71, h * 0.11, w * 0.65, h * 0.14, w * 0.58, h * 0.08)
+      ..close();
+    canvas.drawPath(topRight, Paint()..color = const Color(0xFFE4F6EA));
+
+    final rightGlow = Path()
+      ..moveTo(w + 1, h * 0.10)
+      ..cubicTo(w * 0.92, h * 0.22, w * 0.95, h * 0.36, w + 1, h * 0.43)
+      ..close();
+    canvas.drawPath(rightGlow, Paint()..color = const Color(0xFFEDF8F1));
+
+    final bottom = Path()
+      ..moveTo(-1, h * 0.945)
+      ..cubicTo(w * 0.16, h * 0.90, w * 0.36, h * 0.98, w * 0.58, h * 0.95)
+      ..cubicTo(w * 0.78, h * 0.92, w * 0.92, h * 0.935, w + 1, h * 0.95)
+      ..lineTo(w + 1, h + 1)
+      ..lineTo(-1, h + 1)
+      ..close();
+    canvas.drawPath(bottom, Paint()..color = const Color(0xFFDDF1E3));
+
+    final innerBottom = Path()
+      ..moveTo(-1, h * 0.985)
+      ..cubicTo(w * 0.25, h * 0.955, w * 0.50, h * 1.005, w * 0.72, h * 0.985)
+      ..cubicTo(w * 0.86, h * 0.972, w * 0.94, h * 0.975, w + 1, h * 0.985)
+      ..lineTo(w + 1, h + 1)
+      ..lineTo(-1, h + 1)
+      ..close();
+    canvas.drawPath(innerBottom, Paint()..color = const Color(0xFFEAF7EF));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _LeavesPainter extends CustomPainter {
+  const _LeavesPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    canvas.drawOval(
+      Rect.fromLTWH(w * 0.30, h * 0.86, w * 0.48, h * 0.12),
+      Paint()..color = const Color(0xFFD2ECDC),
+    );
+
+    final stem = Path()
+      ..moveTo(w * 0.60, h)
+      ..quadraticBezierTo(w * 0.60, h * 0.58, w * 0.43, h * 0.10);
+    canvas.drawPath(
+      stem,
+      Paint()
+        ..color = const Color(0xFF4FB97D)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.022
+        ..strokeCap = StrokeCap.round,
+    );
+
+    _leaf(
+      canvas,
+      Offset(w * 0.57, h * 0.80),
+      -0.95,
+      w * 0.30,
+      h * 0.15,
+      const Color(0xFF6FCE95),
+    );
+    _leaf(
+      canvas,
+      Offset(w * 0.55, h * 0.66),
+      -1.85,
+      w * 0.28,
+      h * 0.14,
+      const Color(0xFF4FBB7E),
+    );
+    _leaf(
+      canvas,
+      Offset(w * 0.51, h * 0.52),
+      -0.85,
+      w * 0.27,
+      h * 0.14,
+      const Color(0xFF7AD6A0),
+    );
+    _leaf(
+      canvas,
+      Offset(w * 0.47, h * 0.38),
+      -1.80,
+      w * 0.24,
+      h * 0.13,
+      const Color(0xFF5FC88A),
+    );
+    _leaf(
+      canvas,
+      Offset(w * 0.44, h * 0.25),
+      -0.70,
+      w * 0.22,
+      h * 0.12,
+      const Color(0xFF8BD9A9),
+    );
+    _leaf(
+      canvas,
+      Offset(w * 0.42, h * 0.13),
+      -1.65,
+      w * 0.20,
+      h * 0.11,
+      const Color(0xFF4FBB7E),
+    );
+  }
+
+  void _leaf(
+    Canvas canvas,
+    Offset base,
+    double angle,
+    double length,
+    double width,
+    Color color,
+  ) {
+    canvas.save();
+    canvas.translate(base.dx, base.dy);
+    canvas.rotate(angle);
+    final path = Path()
+      ..moveTo(0, 0)
+      ..quadraticBezierTo(length * 0.45, -width, length, 0)
+      ..quadraticBezierTo(length * 0.45, width, 0, 0)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
