@@ -138,70 +138,74 @@ function save(name, content) {
 // 1. Use case diagram
 // ------------------------------------------------------------
 {
-  const W = 1320;
-  const H = 900;
+  const W = 1600;
+  const H = 1180;
   let b = '';
   b += txt(W / 2, 38, 'Use Case Diagram INVENTRA', { size: 25, weight: 700, anchor: 'middle', fill: C.dark });
-  b += rect(300, 70, 760, 780, { fill: C.soft, stroke: C.green, rx: 24, sw: 2, dash: '10 8' });
-  b += txt(680, 100, 'Sistem INVENTRA', { size: 19, weight: 700, anchor: 'middle', fill: C.green });
+  b += rect(300, 70, 1000, 860, { fill: C.soft, stroke: C.green, rx: 24, sw: 2, dash: '10 8' });
+  b += txt(800, 100, 'Sistem INVENTRA', { size: 19, weight: 700, anchor: 'middle', fill: C.green });
 
-  b += actor(120, 450, 'Staff', C.blue);
-  b += actor(1210, 450, 'Admin', C.amber);
-
-  const left = 500;
-  const right = 880;
-  const rows = [150, 225, 300, 375, 450, 525, 600, 675, 750];
-
-  const leftCases = [
-    ['Login', 'public'],
-    ['Register', 'public'],
-    ['Dashboard', 'staff'],
-    ['Profil & Logout', 'staff'],
-    ['Kelola Stok', 'staff'],
-    ['Transaksi Penjualan', 'staff'],
-    ['Riwayat Transaksi', 'staff'],
-    ['Laporan', 'staff'],
-    ['Notifikasi Stok', 'staff'],
-  ];
-
-  const rightCases = [
-    ['Kelola Kategori', 'admin'],
-    ['Kelola Supplier', 'admin'],
-    ['Kelola Produk', 'admin'],
-    ['Upload Gambar', 'admin'],
-    ['Pembatalan Penjualan', 'admin'],
-    [['Daftar Pengguna', '(API)'], 'admin'],
+  const columns = [
+    {
+      x: 450,
+      actor: 'Customer',
+      color: C.blue,
+      kind: 'customer',
+      cases: [
+        'Login', 'Register', 'Katalog Produk', 'Keranjang', 'Buat Pesanan',
+        'Unggah Bukti Bayar', 'Riwayat & Batalkan', 'Profil & Logout',
+      ],
+    },
+    {
+      x: 800,
+      actor: 'Staff',
+      color: C.green,
+      kind: 'staff',
+      cases: [
+        'Login', 'Register', 'Dashboard', 'Kelola Stok', 'Transaksi Kasir',
+        'Riwayat Transaksi', 'Laporan', 'Notifikasi & Lihat Pesanan',
+      ],
+    },
+    {
+      x: 1150,
+      actor: 'Admin',
+      color: C.amber,
+      kind: 'admin',
+      cases: [
+        'Login', 'Dashboard', 'Kelola Master Data', 'Upload Gambar',
+        'Pembatalan Penjualan', 'Kelola Pesanan', 'Verifikasi Pembayaran',
+        ['Daftar Pengguna', '(API)'],
+      ],
+    },
   ];
 
   const styleFor = (kind) => {
     if (kind === 'admin') return { fill: C.amberBg, stroke: C.amber };
-    if (kind === 'public') return { fill: C.mint, stroke: C.green };
-    return { fill: C.blueBg, stroke: C.blue };
+    if (kind === 'customer') return { fill: C.blueBg, stroke: C.blue };
+    return { fill: C.mintBg, stroke: C.green };
   };
 
-  leftCases.forEach(([label, kind], index) => {
-    const y = rows[index];
-    b += line(155, 438, left - 90, y, { color: C.blue, sw: 1.7, marker: true, markerId: 'arrowBlue' });
-    b += ellipse(left, y, 92, 30, label, { ...styleFor(kind), size: 15 });
+  const rows = [150, 240, 330, 420, 510, 600, 690, 780];
+
+  columns.forEach((column) => {
+    b += actor(column.x, 980, column.actor, column.color);
+    column.cases.forEach((label, index) => {
+      const y = rows[index];
+      b += line(column.x, 930, column.x, y + 30, {
+        color: column.color,
+        sw: 1.5,
+        marker: false,
+      });
+    });
+    column.cases.forEach((label, index) => {
+      const y = rows[index];
+      b += ellipse(column.x, y, 112, 30, label, { ...styleFor(column.kind), size: 14 });
+    });
   });
 
-  rightCases.forEach(([label, kind], index) => {
-    const y = rows[index];
-    b += line(1165, 438, right + 92, y, { color: C.amber, sw: 1.7, marker: true, markerId: 'arrowAmber' });
-    b += ellipse(right, y, 92, 30, label, { ...styleFor(kind), size: 15 });
-  });
-
-  b += line(left, 525, left, 480, { color: C.green, sw: 1.5, dash: '6 5' });
-  b += line(right, 375, right, 330, { color: C.green, sw: 1.5, dash: '6 5' });
-
-  b += rect(600, 300, 170, 132, { fill: '#FFFFFF', stroke: C.border, rx: 12, sw: 1.5 });
-  b += mtext(685, 366, ['Catatan:', 'Admin memiliki seluruh', 'akses Staff ditambah', 'fitur master data.'], { size: 13, fill: C.muted, lineHeight: 19 });
-  b += rect(600, 510, 170, 120, { fill: '#FFFFFF', stroke: C.border, rx: 12, sw: 1.5 });
-  b += mtext(685, 570, ['Registrasi publik', 'hanya membuat akun', 'dengan role staff.'], { size: 13, fill: C.muted, lineHeight: 19 });
-
-  b += rect(340, 786, 600, 54, { fill: '#FFFFFF', stroke: C.border, rx: 8, sw: 1 });
-  b += txt(640, 805, 'Biru = fitur operasional Staff   |   Kuning = fitur Admin   |   Hijau = akses publik', { size: 13, anchor: 'middle', fill: C.muted });
-  b += txt(640, 825, 'Garis putus-putus menunjukkan relasi <<include>> atau <<extend>>.', { size: 12, anchor: 'middle', fill: C.muted, italic: true });
+  b += rect(320, 1088, 960, 62, { fill: '#FFFFFF', stroke: C.border, rx: 8, sw: 1 });
+  b += txt(800, 1108, 'Customer = pembeli online  |  Staff = operasional toko  |  Admin = seluruh akses Staff + master data, pesanan, dan verifikasi pembayaran', { size: 13, anchor: 'middle', fill: C.muted });
+  b += txt(800, 1131, 'Biru = use case customer, hijau = operasional staff, kuning = khusus admin.', { size: 12, anchor: 'middle', fill: C.muted, italic: true });
 
   save('use_case.svg', svgDoc(W, H, b));
 }
@@ -228,7 +232,7 @@ function save(name, content) {
   b += line(450, 588, 450, 625);
   b += activity(450, 653, 330, 54, 'Simpan token JWT dan data user', { fill: C.mintBg, stroke: C.green });
   b += line(450, 680, 450, 712);
-  b += activity(450, 740, 330, 54, 'Tampilkan dashboard sesuai role', { fill: C.mintBg, stroke: C.green });
+  b += activity(450, 740, 400, 54, ['Arahkan customer ke katalog,', 'admin/staff ke dashboard'], { fill: C.mintBg, stroke: C.green });
   b += line(450, 767, 450, 802);
   b += diamond(450, 845, 190, 82, 'Logout?');
   b += line(450, 886, 450, 922);
@@ -308,8 +312,8 @@ function save(name, content) {
 // 4. Class diagram
 // ------------------------------------------------------------
 {
-  const W = 1420;
-  const H = 980;
+  const W = 1450;
+  const H = 1430;
   let b = '';
   b += txt(W / 2, 34, 'Class Diagram Domain INVENTRA', { size: 25, weight: 700, anchor: 'middle', fill: C.dark });
 
@@ -326,6 +330,7 @@ function save(name, content) {
     '- id: BIGINT',
     '- name: VARCHAR(100)',
     '- description: TEXT',
+    '- image_url: TEXT',
   ], ['+ create()', '+ update()', '+ delete()'], C.green);
 
   const supplier = umlClass(70, 700, 310, 'Supplier', [
@@ -334,6 +339,7 @@ function save(name, content) {
     '- phone: VARCHAR(30)',
     '- email: VARCHAR(150)',
     '- address: TEXT',
+    '- image_url: TEXT',
   ], ['+ create()', '+ update()', '+ delete()'], C.green);
 
   const product = umlClass(540, 300, 350, 'Product', [
@@ -374,7 +380,30 @@ function save(name, content) {
     '- subtotal: NUMERIC(14,2)',
   ], ['+ calculateSubtotal()'], C.green);
 
-  b += user.body + category.body + supplier.body + product.body + movement.body + sale.body + item.body;
+  const order = umlClass(540, 980, 350, 'Order', [
+    '- id: BIGINT',
+    '- user_id: BIGINT',
+    '- total: NUMERIC(14,2)',
+    '- status: order_status',
+    '- payment_method: VARCHAR(30)',
+    '- payment_status: VARCHAR(20)',
+    '- shipping_address: TEXT',
+    '- phone: VARCHAR(30)',
+    '- shipping_cost: NUMERIC(14,2)',
+  ], ['+ create()', '+ changeStatus()', '+ verifyPayment()'], C.green);
+
+  const orderItem = umlClass(1040, 980, 330, 'OrderItem', [
+    '- id: BIGINT',
+    '- order_id: BIGINT',
+    '- product_id: BIGINT',
+    '- product_name: VARCHAR(150)',
+    '- price: NUMERIC(12,2)',
+    '- quantity: INTEGER',
+    '- subtotal: NUMERIC(14,2)',
+  ], ['+ calculateSubtotal()'], C.green);
+
+  b += user.body + category.body + supplier.body + product.body +
+    movement.body + sale.body + item.body + order.body + orderItem.body;
 
   b += line(380, 520, 540, 520, { marker: false });
   b += txt(390, 505, '1', { size: 14, fill: C.muted });
@@ -400,10 +429,22 @@ function save(name, content) {
   b += txt(392, 226, '1', { size: 14, fill: C.muted });
   b += txt(1025, 205, '0..*', { size: 14, fill: C.muted, anchor: 'end' });
 
-  b += rect(490, 790, 520, 110, { fill: '#FFFFFF', stroke: C.border, rx: 12, sw: 1.2 });
-  b += mtext(750, 845, [
+  b += pathEl('M 380 300 L 470 300 L 470 1040 L 540 1040', { marker: false });
+  b += txt(392, 286, '1', { size: 14, fill: C.muted });
+  b += txt(525, 1025, '0..*', { size: 14, fill: C.muted, anchor: 'end' });
+
+  b += pathEl('M 890 640 L 930 640 L 930 1060 L 1040 1060', { marker: false });
+  b += txt(905, 625, '1', { size: 14, fill: C.muted });
+  b += txt(1025, 1045, '0..*', { size: 14, fill: C.muted, anchor: 'end' });
+
+  b += line(890, 1060, 1040, 1060, { marker: false });
+  b += txt(900, 1045, '1', { size: 14, fill: C.muted });
+  b += txt(1025, 1045, '0..*', { size: 14, fill: C.muted, anchor: 'end' });
+
+  b += rect(70, 1330, 620, 70, { fill: '#FFFFFF', stroke: C.border, rx: 12, sw: 1.2 });
+  b += mtext(380, 1365, [
     'Catatan: diagram ini adalah model domain konseptual.',
-    'Implementasi Flutter memakai widget, ApiClient, AuthService, dan Session.',
+    'Implementasi Flutter memakai widget, ApiClient, AuthService, Session, dan Cart.',
   ], { size: 13, fill: C.muted, lineHeight: 20 });
 
   save('class_diagram.svg', svgDoc(W, H, b));
@@ -418,28 +459,29 @@ function save(name, content) {
   const left = 310;
   const top = 95;
   const rowH = 46;
-  const weekW = 100;
-  const weeks = 8;
+  const weekW = 200;
+  const weeks = 4;
   let b = '';
-  b += txt(W / 2, 34, 'Jadwal Pengembangan INVENTRA (8 Minggu)', { size: 24, weight: 700, anchor: 'middle', fill: C.dark });
+  b += txt(W / 2, 34, 'Jadwal Pengembangan INVENTRA (4 Minggu)', { size: 24, weight: 700, anchor: 'middle', fill: C.dark });
 
   b += rect(left, top, weekW * weeks, 36, { fill: C.dark, stroke: C.dark, rx: 0, sw: 0 });
+  const weekLabels = ['M1 (11/11)', 'M2 (18/11)', 'M3 (25/11)', 'M4 (02/12)'];
   for (let i = 0; i < weeks; i += 1) {
     b += line(left + i * weekW, top, left + i * weekW, top + 36 + rowH * 10, { color: C.border, sw: 1, marker: false });
-    b += txt(left + i * weekW + weekW / 2, top + 18, `M${i + 1}`, { size: 14, weight: 700, anchor: 'middle', fill: '#FFFFFF' });
+    b += txt(left + i * weekW + weekW / 2, top + 18, weekLabels[i], { size: 13, weight: 700, anchor: 'middle', fill: '#FFFFFF' });
   }
 
   const tasks = [
-    ['Analisis kebutuhan & SRS', 1, 2, C.green],
-    ['Desain UI/UX', 2, 1, C.blue],
-    ['Desain database & ERD', 2, 1, C.green],
-    ['Setup backend & autentikasi', 3, 2, C.green],
-    ['Modul master data', 4, 2, C.blue],
-    ['Modul stok', 5, 2, C.green],
-    ['Modul penjualan & laporan', 6, 2, C.blue],
-    ['Integrasi Flutter', 6, 2, C.green],
-    ['Pengujian blackbox', 7, 2, C.amber],
-    ['Deployment & dokumentasi', 8, 1, C.dark],
+    ['Analisis kebutuhan & SRS', 1, 1, C.green],
+    ['Desain UI/UX', 1, 1, C.blue],
+    ['Desain database & ERD', 1, 1, C.green],
+    ['Setup backend & autentikasi', 2, 1, C.green],
+    ['Modul master data', 2, 1, C.blue],
+    ['Modul stok', 3, 1, C.green],
+    ['Modul penjualan & pesanan', 3, 1, C.blue],
+    ['Integrasi Flutter', 4, 1, C.green],
+    ['Pengujian blackbox', 4, 1, C.amber],
+    ['Deployment & dokumentasi', 4, 1, C.dark],
   ];
 
   tasks.forEach(([label, start, length, color], index) => {
@@ -457,7 +499,7 @@ function save(name, content) {
   b += line(left, top + 36 + tasks.length * rowH, left + weekW * weeks, top + 36 + tasks.length * rowH, { color: C.ink, sw: 1.5, marker: false });
   b += line(left, top, left, top + 36 + tasks.length * rowH, { color: C.ink, sw: 1.5, marker: false });
 
-  b += txt(W / 2, 605, 'Milestone: M1 requirement & desain, M2 backend inti, M3 penjualan & laporan, M4 pengujian & deploy.', { size: 13, anchor: 'middle', fill: C.muted });
+  b += txt(W / 2, 605, 'Milestone: M1 analisis & desain, M2 backend inti, M3 stok & pesanan, M4 integrasi, pengujian, dan deploy (11 November–9 Desember 2026).', { size: 13, anchor: 'middle', fill: C.muted });
 
   save('gantt.svg', svgDoc(W, H, b));
 }
@@ -475,16 +517,16 @@ function save(name, content) {
   b += mtext(155, 310, ['Pengguna', 'Browser / Android'], { size: 17, weight: 600, lineHeight: 24 });
 
   b += rect(330, 250, 220, 120, { fill: C.mintBg, stroke: C.green, rx: 14, sw: 2 });
-  b += mtext(440, 310, ['Frontend Flutter', 'Netlify / Vercel'], { size: 17, weight: 600, lineHeight: 24 });
+  b += mtext(440, 310, ['Frontend Flutter', 'Customer / Staff / Admin', 'Netlify'], { size: 16, weight: 600, lineHeight: 22 });
 
   b += rect(620, 250, 220, 120, { fill: C.amberBg, stroke: C.amber, rx: 14, sw: 2 });
-  b += mtext(730, 310, ['REST API Express', 'Render / Vercel'], { size: 17, weight: 600, lineHeight: 24 });
+  b += mtext(730, 310, ['REST API Express', 'Auth, Stok, Pesanan', 'Vercel / Render'], { size: 16, weight: 600, lineHeight: 22 });
 
   b += rect(920, 110, 220, 110, { fill: C.mintBg, stroke: C.green, rx: 14, sw: 2 });
   b += mtext(1030, 165, ['PostgreSQL', 'Aiven (SSL)'], { size: 17, weight: 600, lineHeight: 24 });
 
   b += rect(920, 400, 220, 110, { fill: C.blueBg, stroke: C.blue, rx: 14, sw: 2 });
-  b += mtext(1030, 455, ['Cloudinary', 'Penyimpanan gambar'], { size: 17, weight: 600, lineHeight: 24 });
+  b += mtext(1030, 455, ['Cloudinary', 'Gambar & bukti bayar'], { size: 17, weight: 600, lineHeight: 24 });
 
   b += rect(620, 500, 220, 90, { fill: '#F1F5F9', stroke: C.muted, rx: 14, sw: 2 });
   b += mtext(730, 545, ['GitHub', 'Repository + branch'], { size: 17, weight: 600, lineHeight: 24 });
@@ -502,9 +544,159 @@ function save(name, content) {
   b += pathEl('M 730 500 L 440 370', { color: C.muted, dash: '7 5', marker: true });
   b += txt(500, 455, 'deploy', { size: 12, fill: C.muted, italic: true });
 
-  b += txt(W / 2, 625, 'Semua komunikasi produksi menggunakan HTTPS. Database Aiven diakses dengan SSL.', { size: 13, anchor: 'middle', fill: C.muted });
+  b += txt(W / 2, 625, 'Semua komunikasi produksi menggunakan HTTPS. Database Aiven diakses dengan SSL. Pembayaran transfer/e-wallet diverifikasi manual oleh admin.', { size: 13, anchor: 'middle', fill: C.muted });
 
   save('architecture.svg', svgDoc(W, H, b));
+}
+
+// ------------------------------------------------------------
+// 7. Entity Relationship Diagram
+// ------------------------------------------------------------
+{
+  const W = 1600;
+  const H = 1300;
+  let b = '';
+  b += txt(W / 2, 34, 'Entity Relationship Diagram INVENTRA', { size: 25, weight: 700, anchor: 'middle', fill: C.dark });
+
+  const table = (x, y, w, title, rows, color = C.green, fill = C.mintBg) => {
+    const head = 34;
+    const lh = 22;
+    const pad = 10;
+    const h = head + rows.length * lh + pad * 2;
+    let out = rect(x, y, w, h, { fill: C.paper, stroke: color, rx: 8, sw: 2 });
+    out += `<path d="M ${x + 8} ${y} H ${x + w - 8} Q ${x + w} ${y} ${x + w} ${y + 8} V ${y + head} H ${x} V ${y + 8} Q ${x} ${y} ${x + 8} ${y} Z" fill="${color}"/>`;
+    out += txt(x + w / 2, y + head / 2, title, { size: 16, weight: 700, anchor: 'middle', fill: '#FFFFFF' });
+    rows.forEach((row, index) => {
+      const cy = y + head + pad + lh / 2 + index * lh;
+      out += txt(x + 10, cy, row, { size: 13, fill: index === 0 ? C.ink : C.muted, weight: index === 0 ? 700 : 400 });
+    });
+    return { body: out, bottom: y + h, right: x + w, midY: y + h / 2 };
+  };
+
+  const users = table(60, 80, 270, 'users', [
+    'PK  id',
+    '     name',
+    '     email (unique)',
+    '     password_hash',
+    '     role: admin|staff|customer',
+    '     is_active',
+    '     created_at',
+    '     updated_at',
+  ]);
+  const categories = table(60, 480, 270, 'categories', [
+    'PK  id',
+    '     name (unique)',
+    '     description',
+    '     image_url',
+    '     created_at',
+    '     updated_at',
+  ]);
+  const suppliers = table(60, 860, 270, 'suppliers', [
+    'PK  id',
+    '     name (unique)',
+    '     phone',
+    '     email',
+    '     address',
+    '     image_url',
+    '     created_at',
+    '     updated_at',
+  ]);
+
+  const products = table(430, 300, 310, 'products', [
+    'PK  id',
+    'FK  category_id',
+    '     sku (unique)',
+    '     name',
+    '     description',
+    '     price',
+    '     stock',
+    '     min_stock',
+    '     image_url',
+    '     created_at',
+    '     updated_at',
+  ]);
+  const orders = table(430, 860, 310, 'orders', [
+    'PK  id',
+    'FK  user_id',
+    '     total',
+    '     status: pending|diproses|selesai|dibatalkan',
+    '     note',
+    '     payment_method',
+    '     payment_proof_url',
+    '     payment_status',
+    '     paid_at',
+    '     shipping_address',
+    '     phone',
+    '     shipping_cost',
+    '     created_at',
+    '     updated_at',
+  ], C.amber, C.amberBg);
+
+  const movements = table(850, 80, 310, 'stock_movements', [
+    'PK  id',
+    'FK  product_id',
+    'FK  user_id',
+    '     type: in|out|adjust',
+    '     quantity',
+    '     note',
+    '     created_at',
+  ]);
+  const sales = table(850, 450, 310, 'sales', [
+    'PK  id',
+    'FK  user_id',
+    '     total',
+    '     created_at',
+  ]);
+  const saleItems = table(1240, 450, 310, 'sale_items', [
+    'PK  id',
+    'FK  sale_id',
+    'FK  product_id',
+    '     product_name',
+    '     price',
+    '     quantity',
+    '     subtotal',
+  ]);
+  const orderItems = table(1240, 860, 310, 'order_items', [
+    'PK  id',
+    'FK  order_id',
+    'FK  product_id',
+    '     product_name',
+    '     price',
+    '     quantity',
+    '     subtotal',
+  ], C.amber, C.amberBg);
+
+  b += users.body + categories.body + suppliers.body + products.body +
+    movements.body + sales.body + saleItems.body + orders.body + orderItems.body;
+
+  const rel = (d, color = C.green) => {
+    b += pathEl(d, { color, sw: 1.8, marker: true, markerId: color === C.amber ? 'arrowAmber' : 'arrow' });
+  };
+
+  rel('M 330 150 L 850 150');
+  rel('M 330 200 L 800 200 L 800 510 L 850 510');
+  rel('M 330 260 L 390 260 L 390 920 L 430 920', C.amber);
+  rel('M 330 540 L 430 460');
+  rel('M 740 400 L 800 400 L 800 180 L 850 180');
+  rel('M 740 500 L 800 500 L 800 800 L 1290 800 L 1290 658');
+  rel('M 740 560 L 800 560 L 800 1000 L 1240 1000', C.amber);
+  rel('M 1160 520 L 1240 520');
+  rel('M 740 980 L 1240 980', C.amber);
+
+  b += txt(580, 138, '1 : 0..*', { size: 12, fill: C.muted, anchor: 'middle' });
+  b += txt(350, 842, '1 : 0..*', { size: 12, fill: C.muted });
+  b += txt(360, 540, '1 : 0..*', { size: 12, fill: C.muted });
+  b += txt(1200, 508, '1 : 0..*', { size: 12, fill: C.muted, anchor: 'middle' });
+  b += txt(985, 968, '1 : 0..*', { size: 12, fill: C.muted, anchor: 'middle' });
+
+  b += rect(850, 1090, 700, 90, { fill: '#FFFFFF', stroke: C.border, rx: 10, sw: 1 });
+  b += mtext(1200, 1135, [
+    'Sembilan tabel utama: users, categories, suppliers, products, stock_movements,',
+    'sales, sale_items, orders, dan order_items. Pesanan online dan transaksi kasir',
+    'dipisahkan agar riwayat dan status pembayaran dapat dikelola secara independen.',
+  ], { size: 13, fill: C.muted, lineHeight: 20 });
+
+  save('erd.svg', svgDoc(W, H, b));
 }
 
 console.log('Selesai membuat diagram SVG.');

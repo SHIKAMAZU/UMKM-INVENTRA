@@ -4,14 +4,16 @@ INVENTRA adalah sistem manajemen informasi stok barang toko berbasis web dan mob
 
 ## Fitur
 
-- Autentikasi JWT dengan role `admin` dan `staff`.
-- Dashboard ringkasan produk, stok menipis, dan transaksi hari ini.
-- CRUD kategori, supplier, dan produk.
+- Autentikasi JWT dengan role `admin`, `staff`, dan `customer`.
+- Dashboard ringkasan produk, stok menipis, transaksi hari ini, dan pesanan pending.
+- CRUD kategori, supplier, dan produk beserta gambar berbasis URL/upload.
 - Upload gambar produk (lokal atau Cloudinary).
 - Stok masuk, stok keluar, penyesuaian stok, dan riwayat pergerakan.
-- Transaksi penjualan dengan validasi stok dan rollback otomatis.
-- Pembatalan penjualan yang mengembalikan stok.
-- Notifikasi stok menipis dan laporan ringkasan.
+- Transaksi kasir dengan validasi stok dan rollback otomatis.
+- Katalog produk, keranjang, dan pesanan online untuk customer.
+- Pembayaran manual (transfer, e-wallet, COD), unggah bukti bayar, dan verifikasi admin.
+- Pembatalan penjualan/pesanan yang mengembalikan stok.
+- Notifikasi pesanan baru, notifikasi stok menipis, dan laporan ringkasan.
 - Antarmuka Flutter responsif untuk web dan Android.
 
 ## Teknologi
@@ -71,8 +73,9 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000
 |---|---|---|
 | Admin | `admin@toko.test` | `admin123` |
 | Staff | `user@toko.test` | `user123` |
+| Customer | Buat melalui registrasi | Ditentukan pengguna |
 
-Akun ini dibuat oleh `backend/database/seed.sql`. Ganti password dan `JWT_SECRET` sebelum digunakan di lingkungan produksi.
+Akun admin dan staff dibuat oleh `backend/database/seed.sql`. Akun customer dibuat dari layar registrasi dengan role Pembeli. Ganti password dan `JWT_SECRET` sebelum digunakan di lingkungan produksi.
 
 ## Pengujian
 
@@ -90,12 +93,14 @@ flutter build web --release
 
 Panduan lengkap ada di [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Ringkasan platform:
 
-- Frontend: Netlify — https://silver-cocada-e5a190.netlify.app
-- Backend: Vercel — https://inventra-stok-api.vercel.app
-- Database: Aiven for PostgreSQL (aktif, kredensial privat).
-- Gambar produk: Cloudinary (opsional; fallback folder `uploads` lokal).
+- Frontend: Netlify — https://silver-cocada-e5a190.netlify.app (aktif).
+- Backend: Vercel — https://inventra-stok-api.vercel.app (ter-deploy; environment database perlu diperbarui).
+- Database: Aiven for PostgreSQL (host lama tidak dapat di-resolve; perlu service/host baru).
+- Gambar produk dan bukti bayar: Cloudinary (fallback folder `uploads` lokal).
 
 Health check backend: https://inventra-stok-api.vercel.app/api/health
+
+> Status terakhir: health check mengembalikan `ENOTFOUND` karena host Aiven lama sudah tidak tersedia. Perbarui environment `DB_*` di Vercel dan jalankan `npm run db:init` pada database baru.
 
 ## Dokumentasi
 

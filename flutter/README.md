@@ -4,14 +4,17 @@ Aplikasi mobile untuk UMKM toko/retail yang membantu pengelolaan kategori, produ
 
 ## Fitur
 
-- Login dan register dengan penyimpanan sesi (token JWT).
-- Dashboard ringkasan produk, stok menipis, dan transaksi hari ini.
+- Login dan register dengan pilihan role customer (Pembeli) atau staff (Pegawai).
+- Dashboard ringkasan produk, stok menipis, transaksi hari ini, dan pesanan pending.
 - Daftar serta detail produk (gambar, harga, stok, deskripsi).
 - Tambah, edit, dan hapus produk dengan konfirmasi (khusus admin).
 - Upload gambar produk dari galeri dan menampilkannya kembali.
-- Kelola kategori dan supplier (khusus admin).
+- Kelola kategori dan supplier beserta gambar berbasis URL (khusus admin).
 - Kelola stok masuk, keluar, dan penyesuaian.
-- Transaksi penjualan multi-produk beserta riwayat dan pembatalan.
+- Transaksi kasir multi-produk beserta riwayat dan pembatalan.
+- Katalog, keranjang, checkout, dan riwayat pesanan untuk customer.
+- Pembayaran manual (transfer, e-wallet, COD) dan unggah bukti bayar.
+- Pengelolaan pesanan, verifikasi pembayaran, dan notifikasi pesanan baru untuk admin/staff.
 - Notifikasi stok menipis dan laporan sederhana.
 - Pembatasan tampilan/aksi berdasarkan role pengguna.
 
@@ -60,8 +63,9 @@ Jika memakai perangkat fisik, ganti `baseUrl` menjadi alamat IP komputer yang me
 |---|---|---|
 | admin | `admin@toko.test` | `admin123` |
 | staff | `user@toko.test` | `user123` |
+| customer | Dibuat melalui registrasi | Ditentukan pengguna |
 
-Role `admin` dapat mengelola kategori, supplier, dan produk (termasuk upload gambar). Role `staff` dapat melihat data, mengelola stok, dan membuat transaksi penjualan.
+Role `admin` dapat mengelola kategori, supplier, produk (termasuk upload gambar), pesanan, dan verifikasi pembayaran. Role `staff` dapat melihat data, mengelola stok, dan membuat transaksi kasir. Role `customer` dapat berbelanja melalui katalog dan memantau pesanannya.
 
 ## Struktur Folder
 
@@ -103,4 +107,4 @@ flutter test
 
 - Endpoint privat memakai header `Authorization: Bearer <token>`.
 - Gambar produk yang diunggah backend diakses melalui `http://<host>:3000/uploads/<nama-file>`.
-- Registrasi dari aplikasi selalu membuat akun dengan role `staff`.
+- Registrasi dari aplikasi memungkinkan pengguna memilih role `customer` (default) atau `staff`.

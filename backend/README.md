@@ -79,8 +79,9 @@ REST API untuk aplikasi UMKM toko/retail: pengelolaan kategori, produk, stok, up
 | admin | `admin@toko.test` | `admin123` |
 | staff | `user@toko.test` | `user123` |
 
-Role `admin`: kelola kategori, produk, upload gambar, lihat riwayat stok dan daftar user.
-Role `staff`: lihat data dan mencatat pergerakan stok (stok masuk/keluar/adjust).
+Role `admin`: kelola kategori, supplier, produk, upload gambar, lihat riwayat stok, daftar user, mengelola pesanan, dan memverifikasi pembayaran.
+Role `staff`: lihat data, mencatat pergerakan stok (stok masuk/keluar/adjust), membuat transaksi kasir, dan melihat pesanan.
+Role `customer`: dibuat melalui registrasi; melihat katalog, membuat pesanan, mengunggah bukti bayar, dan membatalkan pesanan pending.
 
 ## Ringkasan Endpoint
 
@@ -104,6 +105,13 @@ Dokumentasi lengkap ada di [`api.md`](./api.md).
 | GET | `/api/stock-movements` | admin |
 | GET | `/api/suppliers` | login |
 | POST/PUT/DELETE | `/api/suppliers` | admin |
+| GET | `/api/orders` | login (customer: miliknya) |
+| GET | `/api/orders/payment-info` | login |
+| POST | `/api/orders` | customer |
+| PUT | `/api/orders/:id/cancel` | customer |
+| POST | `/api/orders/:id/payment` | customer |
+| PUT | `/api/orders/:id/payment/verify` | admin |
+| PUT | `/api/orders/:id/status` | admin |
 | GET | `/api/users` | admin |
 
 ## Struktur Folder

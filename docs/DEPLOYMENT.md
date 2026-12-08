@@ -8,11 +8,13 @@ Dokumen ini menjelaskan langkah deploy INVENTRA ke layanan gratis: **Aiven for P
 
 | Layanan | URL | Status |
 |---|---|---|
-| Frontend Netlify | https://silver-cocada-e5a190.netlify.app | Aktif |
-| Backend Vercel | https://inventra-stok-api.vercel.app | Aktif |
-| Health check | https://inventra-stok-api.vercel.app/api/health | Database connected |
-| Database | Aiven for PostgreSQL - `pg-37025a25-project-crudd.a.aivencloud.com` | Aktif |
+| Frontend Netlify | https://silver-cocada-e5a190.netlify.app | Aktif (HTTP 200) |
+| Backend Vercel | https://inventra-stok-api.vercel.app | Ter-deploy; environment database perlu diperbarui |
+| Health check | https://inventra-stok-api.vercel.app/api/health | Host Aiven lama tidak ditemukan (ENOTFOUND) |
+| Database | Aiven for PostgreSQL - `pg-37025a25-project-crudd.a.aivencloud.com` | Perlu service/host baru |
 | Repository | https://github.com/SHIKAMAZU/UMKM-INVENTRA | Aktif |
+
+> Catatan: host Aiven pada environment Vercel sudah tidak dapat di-resolve. Buat service PostgreSQL baru (Aiven/Render/Railway), perbarui environment variable `DB_*` di Vercel, lalu jalankan `npm run db:init` pada database baru.
 
 ## 1. Prasyarat
 
@@ -65,6 +67,8 @@ npm run db:init
    - `JWT_EXPIRES_IN` = `1d`
    - `UPLOAD_DIR` = `uploads`
    - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (disarankan)
+   - `BANK_NAME`, `BANK_ACCOUNT_NUMBER`, `BANK_ACCOUNT_NAME`
+   - `EWALLET_PROVIDER`, `EWALLET_NUMBER`, `EWALLET_ACCOUNT_NAME`
 5. Klik **Deploy** dan tunggu status **Ready**.
 6. Buka `https://[NAMA-PROJECT].vercel.app/api/health`; respons harus `database: connected`.
 
@@ -142,7 +146,13 @@ Tambahkan rewrite semua rute ke `index.html` agar refresh halaman tidak 404. Jik
 | `JWT_SECRET` | string acak 32+ karakter | Jangan dibagikan |
 | `JWT_EXPIRES_IN` | `1d` | Masa berlaku token |
 | `UPLOAD_DIR` | `uploads` | Penyimpanan lokal sementara |
-| `CLOUDINARY_*` | kredensial Cloudinary | Agar gambar tidak hilang saat restart |
+| `CLOUDINARY_*` | kredensial Cloudinary | Agar gambar produk dan bukti bayar tidak hilang saat restart |
+| `BANK_NAME` | `BCA` | Nama bank tujuan transfer |
+| `BANK_ACCOUNT_NUMBER` | `1234567890` | Nomor rekening tujuan transfer |
+| `BANK_ACCOUNT_NAME` | `Toko INVENTRA` | Nama pemilik rekening |
+| `EWALLET_PROVIDER` | `DANA` | Nama penyedia e-wallet |
+| `EWALLET_NUMBER` | `081234567890` | Nomor e-wallet tujuan |
+| `EWALLET_ACCOUNT_NAME` | `Toko INVENTRA` | Nama pemilik e-wallet |
 | `API_BASE_URL` | `https://inventra-api.vercel.app` | Hanya untuk build frontend |
 
 ## 7. Uji Setelah Deploy
@@ -156,10 +166,11 @@ npm test
 Uji manual:
 
 1. Buka frontend, login `admin@toko.test / admin123`.
-2. Tambah produk, ubah stok, buat penjualan.
-3. Buka laporan dan notifikasi stok.
-4. Login staff, pastikan tombol admin tidak muncul.
-5. Upload gambar produk dan pastikan URL gambar dapat diakses.
+2. Tambah produk, ubah stok, buat transaksi kasir.
+3. Buka laporan dan notifikasi pesanan.
+4. Login staff, pastikan tombol admin tidak muncul dan aksi perubahan pesanan ditolak.
+5. Daftar akun customer, buat pesanan, unggah bukti bayar, lalu verifikasi dari akun admin.
+6. Upload gambar produk dan pastikan URL gambar/bukti bayar dapat diakses.
 
 ## 8. Catatan Produksi
 
@@ -168,4 +179,6 @@ Uji manual:
 - `cors()` saat ini terbuka untuk memudahkan pengembangan. Untuk produksi, batasi origin ke domain frontend.
 - `DB_SSL=true` memakai `rejectUnauthorized: false` agar kompatibel dengan sertifikat Aiven. Untuk keamanan lebih tinggi, gunakan CA certificate resmi.
 - Jangan menjalankan `DB_RESET=true` pada database produksi.
+- Registrasi publik dapat memilih role `staff`. Untuk produksi, batasi atau verifikasi pendaftaran staff agar tidak disalahgunakan.
+- Pembayaran masih manual (transfer, e-wallet, COD). Admin wajib memeriksa bukti bayar sebelum menandai lunas.
 - Simpan URL final di `docs/SRS_INVENTRA.html` Lampiran D dan `README.md`.
