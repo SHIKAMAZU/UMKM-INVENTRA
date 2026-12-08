@@ -96,11 +96,11 @@ Panduan lengkap ada di [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Ringkasan pla
 - Frontend: Netlify — https://silver-cocada-e5a190.netlify.app (aktif).
 - Backend: Vercel — https://inventra-stok-api.vercel.app (aktif).
 - Database: Aiven for PostgreSQL (aktif, kredensial privat).
-- Gambar produk dan bukti bayar: Cloudinary (fallback folder `uploads` lokal).
+- Gambar produk dan bukti bayar: Cloudinary (aktif; fallback folder `uploads` lokal).
 
 Health check backend: https://inventra-stok-api.vercel.app/api/health
 
-> Status terakhir: frontend, backend, dan database terverifikasi aktif; login admin dan pengambilan daftar produk melalui API produksi berhasil.
+> Status terakhir: frontend, backend, database, dan Cloudinary terverifikasi aktif; login admin dan pengambilan daftar produk melalui API produksi berhasil.
 
 ## Dokumentasi
 
