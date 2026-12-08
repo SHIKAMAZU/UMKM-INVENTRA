@@ -1045,13 +1045,13 @@
 <table>
   <tr><th style="width:24%;">Layanan</th><th>URL</th><th style="width:24%;">Status</th></tr>
   <tr><td>Frontend Netlify</td><td>https://silver-cocada-e5a190.netlify.app</td><td>Aktif (HTTP 200)</td></tr>
-  <tr><td>Backend API Vercel</td><td>https://inventra-stok-api.vercel.app</td><td>Ter-deploy; environment database perlu diperbarui</td></tr>
-  <tr><td>Health check</td><td>https://inventra-stok-api.vercel.app/api/health</td><td>Host Aiven lama tidak ditemukan (ENOTFOUND)</td></tr>
+  <tr><td>Backend API Vercel</td><td>https://inventra-stok-api.vercel.app</td><td>Aktif</td></tr>
+  <tr><td>Health check</td><td>https://inventra-stok-api.vercel.app/api/health</td><td>Database connected</td></tr>
   <tr><td>Repository GitHub</td><td>https://github.com/SHIKAMAZU/UMKM-INVENTRA</td><td>Aktif</td></tr>
-  <tr><td>Database</td><td>Aiven PostgreSQL (private)</td><td>Perlu service/host baru; kredensial tidak dipublikasikan</td></tr>
+  <tr><td>Database</td><td>Aiven PostgreSQL (private)</td><td>Aktif; kredensial tidak dipublikasikan</td></tr>
   <tr><td>Penyimpanan gambar</td><td>Cloudinary (private)</td><td>Kredensial tidak dipublikasikan</td></tr>
 </table>
-<p class="muted">Catatan status: pengecekan terakhir menunjukkan frontend Netlify aktif, tetapi health check backend gagal karena host Aiven pada environment Vercel sudah tidak dapat di-resolve. Perbarui <code>DB_HOST</code>, <code>DB_PORT</code>, dan kredensial database di dashboard Vercel, lalu jalankan ulang <code>db:init</code> pada database baru sebelum aplikasi digunakan.</p>
+<p class="muted">Catatan status: frontend, backend, dan database sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil.</p>
 
 <h2>4.6 Keamanan dan Pemeliharaan</h2>
 <ul>

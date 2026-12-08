@@ -9,12 +9,12 @@ Dokumen ini menjelaskan langkah deploy INVENTRA ke layanan gratis: **Aiven for P
 | Layanan | URL | Status |
 |---|---|---|
 | Frontend Netlify | https://silver-cocada-e5a190.netlify.app | Aktif (HTTP 200) |
-| Backend Vercel | https://inventra-stok-api.vercel.app | Ter-deploy; environment database perlu diperbarui |
-| Health check | https://inventra-stok-api.vercel.app/api/health | Host Aiven lama tidak ditemukan (ENOTFOUND) |
-| Database | Aiven for PostgreSQL - `pg-37025a25-project-crudd.a.aivencloud.com` | Perlu service/host baru |
+| Backend Vercel | https://inventra-stok-api.vercel.app | Aktif |
+| Health check | https://inventra-stok-api.vercel.app/api/health | Database connected |
+| Database | Aiven for PostgreSQL - `pg-37025a25-project-crudd.a.aivencloud.com` | Aktif |
 | Repository | https://github.com/SHIKAMAZU/UMKM-INVENTRA | Aktif |
 
-> Catatan: host Aiven pada environment Vercel sudah tidak dapat di-resolve. Buat service PostgreSQL baru (Aiven/Render/Railway), perbarui environment variable `DB_*` di Vercel, lalu jalankan `npm run db:init` pada database baru.
+> Catatan: deployment produksi sudah terverifikasi aktif. Login admin dan pengambilan daftar produk melalui API produksi berhasil.
 
 ## 1. Prasyarat
 

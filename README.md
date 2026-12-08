@@ -94,13 +94,13 @@ flutter build web --release
 Panduan lengkap ada di [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Ringkasan platform:
 
 - Frontend: Netlify — https://silver-cocada-e5a190.netlify.app (aktif).
-- Backend: Vercel — https://inventra-stok-api.vercel.app (ter-deploy; environment database perlu diperbarui).
-- Database: Aiven for PostgreSQL (host lama tidak dapat di-resolve; perlu service/host baru).
+- Backend: Vercel — https://inventra-stok-api.vercel.app (aktif).
+- Database: Aiven for PostgreSQL (aktif, kredensial privat).
 - Gambar produk dan bukti bayar: Cloudinary (fallback folder `uploads` lokal).
 
 Health check backend: https://inventra-stok-api.vercel.app/api/health
 
-> Status terakhir: health check mengembalikan `ENOTFOUND` karena host Aiven lama sudah tidak tersedia. Perbarui environment `DB_*` di Vercel dan jalankan `npm run db:init` pada database baru.
+> Status terakhir: frontend, backend, dan database terverifikasi aktif; login admin dan pengambilan daftar produk melalui API produksi berhasil.
 
 ## Dokumentasi
 
